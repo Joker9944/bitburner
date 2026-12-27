@@ -4,8 +4,8 @@ import * as enums from 'lib/enums'
 const daemonScripts = Object.values(enums.DaemonScripts)
 
 /**
- * Launches every daemon on home, in `DaemonScripts` order. See `.okf/scripts/start.md`.
+ * Launches every daemon on home that isn't running yet, in `DaemonScripts` order. See `.okf/scripts/start.md`.
  */
 export async function main(ns: NS): Promise<void> {
-	daemonScripts.forEach((script) => ns.exec(script, 'home'))
+	daemonScripts.forEach((script) => ns.exec(script, 'home', { preventDuplicates: true }))
 }

@@ -11,7 +11,7 @@ Severity: **high** (breaks normal operation), **medium** (breaks a realistic cas
 | F-02 | high     | open      | A request that gets no RAM crashes the controller                                 |
 | F-03 | medium   | deferred  | Thread budget ignores affinity                                                    |
 | F-04 | medium   | open      | Hack-percentage search can return a negative percentage                           |
-| F-05 | medium   | open      | `start` launches a second copy of every daemon                                    |
+| F-05 | medium   | fixed     | `start` launches a second copy of every daemon                                    |
 | F-06 | question | fixed     | Fully rejected reservation kills the controller instead of retrying               |
 | F-07 | medium   | open      | `shack-all` picks targets above the hacking level, Batcher then throws            |
 | F-08 | low      | open      | Stale response can be consumed by the next instance with the same identifier      |
