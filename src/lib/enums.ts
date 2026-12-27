@@ -43,7 +43,7 @@ export enum Security {
 	growIncrease = 2 * 0.002,
 }
 
-export const ScriptCost = {
+export const scriptCost = {
 	hack: 1700,
 	grow: 1750,
 	weaken: 1750,

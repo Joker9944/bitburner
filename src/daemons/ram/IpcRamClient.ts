@@ -40,7 +40,7 @@ export class IpcRamClient {
 	}
 
 	async lookupThreads(): Promise<Allotments> {
-		const response = await this._client.get(RamManagerEndpoints.lookupFreeRamByAllotments, enums.ScriptCost.weaken)
+		const response = await this._client.get(RamManagerEndpoints.lookupFreeRamByAllotments, enums.scriptCost.weaken)
 
 		const data = response.messageData as Allotments
 		const entries = Object.entries(data).map((entry) => [entry[0], this.mapRamToThreads(entry[1])])
@@ -63,6 +63,6 @@ export class IpcRamClient {
 	}
 
 	mapRamToThreads(ram: number): number {
-		return Math.floor(ram / enums.ScriptCost.weaken)
+		return Math.floor(ram / enums.scriptCost.weaken)
 	}
 }

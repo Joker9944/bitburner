@@ -71,7 +71,7 @@ class ExpGrinder {
 					await this._ramClient.reserveThreads({
 						name: 'weaken',
 						tickets: this._maxThreads,
-						allocationSize: enums.ScriptCost.weaken,
+						allocationSize: enums.scriptCost.weaken,
 						duration: reservationTime,
 						affinity: {
 							hostnames: ['home'],

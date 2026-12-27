@@ -77,7 +77,7 @@ class Fluffer {
 				await this._ramClient.reserveThreads({
 					name: 'weaken',
 					tickets: calculatedThreads,
-					allocationSize: enums.ScriptCost.weaken,
+					allocationSize: enums.scriptCost.weaken,
 					duration: wait,
 					affinity: {
 						hostnames: ['home'],
@@ -168,7 +168,7 @@ class Fluffer {
 				{
 					name: 'weaken',
 					tickets: calculatedThreadsWeaken,
-					allocationSize: enums.ScriptCost.weaken,
+					allocationSize: enums.scriptCost.weaken,
 					duration: wait,
 					affinity: {
 						hostnames: ['home'],
@@ -179,7 +179,7 @@ class Fluffer {
 				{
 					name: 'grow',
 					tickets: calculatedThreadsGrow,
-					allocationSize: enums.ScriptCost.grow,
+					allocationSize: enums.scriptCost.grow,
 					duration: wait,
 					affinity: {
 						hostnames: ['home'],

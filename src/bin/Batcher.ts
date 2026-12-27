@@ -292,7 +292,7 @@ class Batcher {
 			{
 				name: 'weaken',
 				tickets: calculatedThreads.weakenThreadCount,
-				allocationSize: enums.ScriptCost.weaken,
+				allocationSize: enums.scriptCost.weaken,
 				duration: reservationTime,
 				affinity: {
 					hostnames: ['home'],
@@ -303,7 +303,7 @@ class Batcher {
 			{
 				name: 'grow',
 				tickets: calculatedThreads.growThreadCount,
-				allocationSize: enums.ScriptCost.grow,
+				allocationSize: enums.scriptCost.grow,
 				duration: reservationTime,
 				affinity: {
 					hostnames: ['home'],
@@ -314,7 +314,7 @@ class Batcher {
 			{
 				name: 'hack',
 				tickets: calculatedThreads.hackThreadCount,
-				allocationSize: enums.ScriptCost.hack,
+				allocationSize: enums.scriptCost.hack,
 				duration: reservationTime,
 				affinity: {
 					hostnames: ['home'],
