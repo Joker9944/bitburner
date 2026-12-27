@@ -5,7 +5,7 @@ description: Holds the global bounds for all controllers, persists them, and bro
 resource: src/daemons/cnc/CnCBroadcasterDaemon.ts
 tags: [daemon, cnc]
 status: stable
-generated: { by: claude/opus-5-5, at: '2026-12-27T13:19:09Z' }
+generated: { by: claude/opus-5-5, at: '2026-12-27T14:54:26Z' }
 verified: [{ by: 'human:joker9944', at: '2026-12-27T13:46:35Z' }]
 sources:
   - id: daemon
@@ -24,10 +24,10 @@ Identifier `daemon-cnc`.
 # Usage
 
 ```
-run daemons/cnc/CnCBroadcasterDaemon.ts [--max-hack-percentage 0.3] [--max-threads 500]
+run daemons/cnc/CnCBroadcasterDaemon.ts [--max-hack-percentage 0.3]
 ```
 
-Flags apply only when `/data/cnc.json` does not exist yet. Normally started by
+The flag applies only when `/data/cnc.json` does not exist yet. Normally started by
 [`start`](/scripts/start.md) without flags.
 
 [^daemon]: `src/daemons/cnc/CnCBroadcasterDaemon.ts`

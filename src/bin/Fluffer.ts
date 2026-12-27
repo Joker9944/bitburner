@@ -4,9 +4,6 @@ import { Toaster } from '/lib/logging/Toaster'
 import { FlufferCalculator } from '/lib/FlufferCalculator'
 import type { IpcRamClient } from '/daemons/ram/IpcRamClient'
 import { createRamClient } from '/daemons/ram/IpcRamClient'
-import type { IpcBroadcastClient } from '/lib/ipc/broadcast/IpcBroadcastClient'
-import { createBroadcastClient } from '/lib/ipc/broadcast/IpcBroadcastClient'
-import type { Bounds } from '/daemons/cnc/Bounds'
 import { runningHackingScripts } from '/lib/runningHackingScripts'
 import { execReservations } from '/daemons/ram/execReservations'
 import { calculateTotalTickets } from '/daemons/ram/RamMessageType'
@@ -50,7 +47,6 @@ export class Fluffer {
 
 	private readonly _calculator: FlufferCalculator
 	private readonly _ramClient: IpcRamClient
-	private readonly _broadcastClient: IpcBroadcastClient<Bounds>
 
 	constructor(ns: NS, targetServerHostname: string) {
 		this._ns = ns
@@ -61,7 +57,6 @@ export class Fluffer {
 
 		this._calculator = new FlufferCalculator(ns, ns.getServer(targetServerHostname))
 		this._ramClient = createRamClient(ns, identifierPrefix + targetServerHostname)
-		this._broadcastClient = createBroadcastClient(ns, enums.PortIndex.cncBroadcasting)
 	}
 
 	async main(): Promise<void> {
@@ -264,11 +259,9 @@ export class Fluffer {
 	}
 
 	/**
-	 * Thread budget for one round: lendable weaken-sized threads, capped by the `maxThreads` bound.
+	 * Thread budget for one round: all lendable weaken-sized threads.
 	 */
 	async determineMaxThreads(): Promise<number> {
-		const maxAvailableThreads = await this._ramClient.lookupTotalThreads()
-		const maxNeededThreads = (await this._broadcastClient.get()).maxThreads
-		return Math.min(maxAvailableThreads, maxNeededThreads)
+		return await this._ramClient.lookupTotalThreads()
 	}
 }

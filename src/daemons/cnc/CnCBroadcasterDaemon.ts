@@ -20,7 +20,7 @@ export const cncDataFile = '/data/cnc.json'
 /**
  * Holds the bounds, broadcasts them on port 3 and answers `get`/`set` requests on port 4 until killed.
  *
- * `run daemons/cnc/CnCBroadcasterDaemon.ts [--max-hack-percentage 0.3] [--max-threads 500]`
+ * `run daemons/cnc/CnCBroadcasterDaemon.ts [--max-hack-percentage 0.3]`
  *
  * @remarks
  * The flags are only used when no bounds have been persisted yet.
@@ -29,25 +29,20 @@ export const cncDataFile = '/data/cnc.json'
 export async function main(ns: NS): Promise<void> {
 	ns.disableLog('ALL')
 
-	const args = ns.flags([
-		['max-hack-percentage', 0.3],
-		['max-threads', 500],
-	])
-	const maxHackPercentage = args['max-hack-percentage'] as number
-	const maxThreads = args['max-threads'] as number
+	const args = ns.flags([[enums.CommonArgs.maxHackPercentage, 0.3]])
+	const maxHackPercentage = args[enums.CommonArgs.maxHackPercentage] as number
 
-	await new CnCBroadcasterDaemon(ns, maxHackPercentage, maxThreads).main()
+	await new CnCBroadcasterDaemon(ns, maxHackPercentage).main()
 }
 
 export class CnCBroadcasterDaemon {
 	maxHackPercentage: number
-	maxThreads: number
 	private readonly _ns: NS
 	private readonly _logger: Logger
 	private readonly _broadcastServer: IpcBroadcastServer<Bounds>
 	private readonly _messagingServer: IpcMessagingServer<Bounds | string>
 
-	constructor(ns: NS, maxHackPercentage: number, maxThreads: number) {
+	constructor(ns: NS, maxHackPercentage: number) {
 		this._ns = ns
 
 		this._logger = new Logger(ns)
@@ -58,29 +53,21 @@ export class CnCBroadcasterDaemon {
 		const json = ns.read(cncDataFile)
 		if (json === '') {
 			this.maxHackPercentage = maxHackPercentage
-			this.maxThreads = maxThreads
 		} else {
 			const data = JSON.parse(json) as Bounds
 			this.maxHackPercentage = data.maxHackPercentage
-			this.maxThreads = data.maxThreads
 		}
 	}
 
 	async main(): Promise<void> {
-		await this._broadcastServer.broadcast({
-			maxHackPercentage: this.maxHackPercentage,
-			maxThreads: this.maxThreads,
-		})
+		await this._broadcastServer.broadcast({ maxHackPercentage: this.maxHackPercentage })
 		// noinspection InfiniteLoopJS
 		while (true) {
 			const handler = await this._messagingServer.listen()
 			switch (handler.request.endpoint) {
 				case CnCEndpoints.get: {
 					this._logger.info().withIdentifier(handler.request.messageId).print('Getting bounds')
-					await handler.respond({
-						maxHackPercentage: this.maxHackPercentage,
-						maxThreads: this.maxThreads,
-					})
+					await handler.respond({ maxHackPercentage: this.maxHackPercentage })
 					break
 				}
 				case CnCEndpoints.set: {
@@ -91,7 +78,6 @@ export class CnCBroadcasterDaemon {
 						.withFormat('Setting bounds to %s')
 						.print(JSON.stringify(data))
 					this.maxHackPercentage = data.maxHackPercentage
-					this.maxThreads = data.maxThreads
 
 					this.write(data)
 

@@ -5,7 +5,7 @@ description: Brings a target to minimum security and maximum money so batching c
 resource: src/bin/Fluffer.ts
 tags: [controller, hacking, prep]
 status: stable
-generated: { by: claude/opus-5-5, at: '2026-12-27T13:19:09Z' }
+generated: { by: claude/opus-5-5, at: '2026-12-27T14:54:26Z' }
 verified: [{ by: 'human:joker9944', at: '2026-12-27T13:46:35Z' }]
 sources:
   - id: fluffer
@@ -36,9 +36,8 @@ run bin/Fluffer.ts <target>
 | Weaken | security > minimum | enough weaken to reach minimum, capped at the thread budget          | weaken time + 200 ms            |
 | Grow   | money < maximum    | grow = 90 % of the budget, weaken = enough to cancel grow's security | max(grow, weaken time) + 200 ms |
 
-The thread budget is `min(free RAM in weaken-sized slots, bounds.maxThreads)`: free RAM
-from the [RAM manager](/scripts/ram-manager-daemon.md), `maxThreads` from the
-[bounds broadcast](/glossary/bounds.md).[^fluffer]
+The thread budget is all free RAM in weaken-sized slots, as the
+[RAM manager](/scripts/ram-manager-daemon.md) reports it.[^fluffer]
 
 # Side effects
 

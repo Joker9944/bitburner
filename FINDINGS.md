@@ -17,7 +17,7 @@ Severity: **high** (breaks normal operation), **medium** (breaks a realistic cas
 | F-08 | low      | open      | Stale response can be consumed by the next instance with the same identifier      |
 | F-09 | low      | open      | `Logger.print` without a format prints only the first argument                    |
 | F-10 | question | fixed     | Batcher's `--max-hack-percentage` is overwritten on the first refresh             |
-| F-11 | question | decided   | `bounds.maxThreads` is a leftover only Fluffer still reads                        |
+| F-11 | question | fixed     | `bounds.maxThreads` is a leftover only Fluffer still reads                        |
 | F-12 | low      | open      | `freeall` prints total RAM as used RAM                                            |
 | F-13 | low      | open      | RAM manager continues after logging a request without data                        |
 | F-14 | low      | open      | RAM manager's free RAM ignores scripts it doesn't know about                      |
