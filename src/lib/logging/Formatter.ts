@@ -1,5 +1,8 @@
 import type { NS } from '@ns'
 
+/**
+ * One place for how numbers are shown, built on `ns.format`.
+ */
 export class Formatter {
 	private readonly _ns: NS
 
@@ -19,6 +22,9 @@ export class Formatter {
 		return this._ns.format.ram(n) // 0.00b
 	}
 
+	/**
+	 * @param n - 0–1
+	 */
 	percentage(n: number): string {
 		return this._ns.format.percent(n) // 0.00%
 	}

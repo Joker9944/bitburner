@@ -2,6 +2,17 @@ import type { NS, Player, Server } from '@ns'
 import type { ResultSetThreads } from '/lib/formulas/findBatcherThreadCounts'
 import { calculateTotalThreads, findBatcherThreadCounts } from '/lib/formulas/findBatcherThreadCounts'
 
+/**
+ * Finds the largest hack percentage whose HGW batch fits a thread budget.
+ *
+ * @remarks
+ * Walks down from `percentageSuggestion` in steps of 0.01 until the batch fits, up until it no longer fits, then
+ * down in steps of 0.0001 until it fits again. The percentage is floored to four decimals.
+ *
+ * @param targetThreadCount - thread budget of one batch
+ * @param percentageSuggestion - where the search starts, 0–1
+ * @param cores - core count of the host running grow and weaken
+ */
 export function findBatcherHackingPercentage(
 	ns: NS,
 	targetThreadCount: number,

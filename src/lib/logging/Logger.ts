@@ -1,6 +1,14 @@
 import type { NS } from '@ns'
 import { Severity } from 'lib/logging/Severity'
 
+/**
+ * Builds log entries for the script log, or the terminal with `terminal()`.
+ *
+ * @example
+ * ```ts
+ * logger.warn().withIdentifier(batch).withFormat('Drift %s < %s').print(money, maxMoney)
+ * ```
+ */
 export class Logger {
 	private readonly _ns: NS
 
@@ -28,11 +36,17 @@ export class Logger {
 		return new LogEntry(this._ns)
 	}
 
+	/**
+	 * Prints a separator line to the script log.
+	 */
 	spacer(): void {
 		new LogEntry(this._ns).print('----------')
 	}
 }
 
+/**
+ * One log line, printed as `<severity> [<identifier>]: <formatted args>`.
+ */
 export class LogEntry {
 	private readonly _ns: NS
 	private type: LogType = LogType.log
@@ -74,6 +88,9 @@ export class LogEntry {
 		return this
 	}
 
+	/**
+	 * @param format - `printf` format for the arguments of `print`
+	 */
 	withFormat(format: string): LogEntry {
 		this.format = format
 		return this

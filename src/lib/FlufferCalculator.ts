@@ -1,5 +1,11 @@
 import type { NS, Player, Server } from '@ns'
 
+/**
+ * Prep calculations for one target, from snapshots of player, home and target.
+ *
+ * @remarks
+ * Snapshots are taken at construction and by `update`, which Fluffer calls after every round.
+ */
 export class FlufferCalculator {
 	private readonly _ns: NS
 
@@ -15,19 +21,33 @@ export class FlufferCalculator {
 		this._targetServer = targetServer
 	}
 
+	/**
+	 * Security one weaken thread removes when run with home's core count.
+	 */
 	calculateSecurityDecrease(): number {
 		return this._ns.weakenAnalyze(1, this._homeServer.cpuCores)
 	}
 
+	/**
+	 * Weaken threads that bring the target from its current to its minimum security.
+	 *
+	 * @param securityDecrease - per thread, from `calculateSecurityDecrease`
+	 */
 	calculateNeededWeakenThreads(securityDecrease: number): number {
 		const offset = this._targetServer.hackDifficulty! - this._targetServer.minDifficulty!
 		return Math.ceil(offset / securityDecrease)
 	}
 
+	/**
+	 * Weaken time on the target, in ms.
+	 */
 	determineWWait(): number {
 		return this._ns.formulas.hacking.weakenTime(this._targetServer, this._player)
 	}
 
+	/**
+	 * The longer of grow and weaken time on the target, in ms.
+	 */
 	determineWGWait(): number {
 		return [
 			this._ns.formulas.hacking.growTime(this._targetServer, this._player),
@@ -35,6 +55,9 @@ export class FlufferCalculator {
 		].reduce((a, b) => Math.max(a, b))
 	}
 
+	/**
+	 * Whether home has more than one core, which pins weaken reservations to home.
+	 */
 	ownsAdditionalCores(): boolean {
 		return this._homeServer.cpuCores > 1
 	}

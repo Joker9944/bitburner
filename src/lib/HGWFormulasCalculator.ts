@@ -3,6 +3,13 @@ import { findBatcherHackingPercentage } from '/lib/formulas/findBatcherHackingPe
 import type { ResultSetThreads } from '/lib/formulas/findBatcherThreadCounts'
 import { calculateTotalThreads, findBatcherThreadCounts } from '/lib/formulas/findBatcherThreadCounts'
 
+/**
+ * Batch calculations for one target: thread counts per hack percentage, batch duration and yield.
+ *
+ * @remarks
+ * A hack percentage is the share of the target's max money one batch hacks, 0–1.
+ * Works on snapshots of player, home and target; results are cached per hack percentage until `update`.
+ */
 export class HGWFormulasCalculator {
 	private readonly _ns: NS
 
@@ -35,6 +42,13 @@ export class HGWFormulasCalculator {
 
 	// Main calculator functions
 
+	/**
+	 * Largest hack percentage whose batch needs at most `targetThreadCount` threads, capped at `maxHackPercentage`.
+	 * Without a thread count, returns `maxHackPercentage`.
+	 *
+	 * @remarks
+	 * The search starts just above the last result, which keeps repeated searches short.
+	 */
 	findHackingPercentage(targetThreadCount?: number): number {
 		if (targetThreadCount === undefined) {
 			return this._maxHackPercentage
@@ -67,6 +81,11 @@ export class HGWFormulasCalculator {
 		}
 	}
 
+	/**
+	 * Thread counts for one batch at `hackPercentage`, by default `maxHackPercentage`.
+	 *
+	 * @throws Error when the target can't be hacked at the current hacking level
+	 */
 	findThreadCounts(hackPercentage?: number): ResultSetThreads {
 		if (hackPercentage === undefined) {
 			hackPercentage = this._maxHackPercentage
@@ -93,10 +112,16 @@ export class HGWFormulasCalculator {
 		return calculateTotalThreads(this.findThreadCounts(hackPercentage).threads)
 	}
 
+	/**
+	 * Threads used per second: the threads of one batch over its duration.
+	 */
 	calculateTUPS(hackPercentage?: number): number {
 		return calculateTotalThreads(this.findThreadCounts(hackPercentage).threads) / (this.determineHWGWait() / 1000)
 	}
 
+	/**
+	 * Money one batch hacks, based on the target's max money.
+	 */
 	calculateMoneyGain(hackPercentage?: number): number {
 		if (hackPercentage !== undefined) {
 			const moneyPerThread = this._ns.hackAnalyze(this._targetServer.hostname) * this._targetServer.moneyMax!
@@ -113,6 +138,9 @@ export class HGWFormulasCalculator {
 		return this.calculateMoneyGain(hackPercentage) / (this.determineHWGWait() / 1000)
 	}
 
+	/**
+	 * Hacking exp one batch earns: every hack, grow and weaken thread earns the same exp.
+	 */
 	calculateHackExpGain(hackPercentage?: number): number {
 		if (hackPercentage !== undefined) {
 			const expPerThread = this._ns.formulas.hacking.hackExp(this._targetServer, this._player)
@@ -129,6 +157,10 @@ export class HGWFormulasCalculator {
 		return this.calculateHackExpGain(hackPercentage) / (this.determineHWGWait() / 1000)
 	}
 
+	/**
+	 * Duration of one batch in ms: the longest of hack, grow and weaken time plus 200 ms, so every worker has
+	 * finished before the next batch starts.
+	 */
 	determineHWGWait(): number {
 		if (this._hgwWait === undefined) {
 			this._hgwWait =
@@ -143,6 +175,9 @@ export class HGWFormulasCalculator {
 
 	// Accessor functions
 
+	/**
+	 * Upper bound for the hack percentage, 0–1. Setting it drops the cached yields at the old bound.
+	 */
 	get maxHackPercentage(): number {
 		return this._maxHackPercentage
 	}
@@ -168,6 +203,9 @@ export class HGWFormulasCalculator {
 
 	// Update functions
 
+	/**
+	 * Retakes the snapshots and drops every cached result. Call after each batch.
+	 */
 	update(): void {
 		this._player = this._ns.getPlayer()
 		this._homeServer = this._ns.getServer('home')

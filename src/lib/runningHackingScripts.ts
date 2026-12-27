@@ -6,7 +6,10 @@ import * as enums from 'lib/enums'
 const launchpadScripts = Object.values(enums.LaunchpadScripts) as string[]
 
 /**
- * Waits for all hacking scripts targeting a server to finish.
+ * Waits until no launchpad worker on the network targets `targetHostname` any more.
+ *
+ * @remarks
+ * Controllers call this first, so a restarted controller doesn't overlap the workers of its previous run.
  */
 export async function runningHackingScripts(ns: NS, targetHostname: string): Promise<void> {
 	const logger = new Logger(ns)

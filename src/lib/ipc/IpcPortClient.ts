@@ -1,12 +1,25 @@
 import type { NetscriptPort, NS } from '@ns'
 
 // TODO implement a max amount of tried
+/**
+ * Reads and writes JSON envelopes on a Netscript port, or a pair of them.
+ *
+ * @remarks
+ * Reads are head-of-line: a reader only looks at the first message of its port and waits until that one is
+ * addressed to it. Waiting polls every 200 ms, without a timeout.
+ * See `.okf/modules/ipc.md`.
+ */
 export class IpcPortClient<T> {
 	identifier: string
 	private _ns: NS
 	private _portHandleIn: NetscriptPort
 	private _portHandleOut: NetscriptPort
 
+	/**
+	 * @param identifier - own name; messages addressed to it are the ones `read` takes
+	 * @param portIn - port this client reads
+	 * @param portOut - port this client writes, by default `portIn`
+	 */
 	constructor(ns: NS, identifier: string, portIn: number, portOut?: number) {
 		this._ns = ns
 		this.identifier = identifier
@@ -18,6 +31,9 @@ export class IpcPortClient<T> {
 		}
 	}
 
+	/**
+	 * Waits until the first message is addressed to this client, then removes and returns it.
+	 */
 	async read(): Promise<Envelop<T>> {
 		let readData
 		do {
@@ -32,6 +48,9 @@ export class IpcPortClient<T> {
 		return readData
 	}
 
+	/**
+	 * Sends `data` to `recipient`, waiting while the port is full.
+	 */
 	async write(recipient: string, data: T): Promise<void> {
 		const envelop: Envelop<T> = {
 			author: this.identifier,
@@ -45,6 +64,9 @@ export class IpcPortClient<T> {
 		}
 	}
 
+	/**
+	 * Waits for any first message and returns it without removing it.
+	 */
 	async peek(): Promise<Envelop<T>> {
 		let portData
 		do {
@@ -58,6 +80,9 @@ export class IpcPortClient<T> {
 		return JSON.parse(portData as string) as Envelop<T>
 	}
 
+	/**
+	 * The first message without waiting, or `undefined` when the port is empty.
+	 */
 	forcePeek(): Envelop<T> | unknown {
 		const peekData = this._portHandleIn.peek()
 		if ((peekData as string) === 'NULL PORT DATA') {
@@ -67,14 +92,23 @@ export class IpcPortClient<T> {
 		}
 	}
 
+	/**
+	 * Removes the first message, whoever it is addressed to.
+	 */
 	pop(): void {
 		this._portHandleIn.read()
 	}
 }
 
+/**
+ * Wire format of every message.
+ */
 export type Envelop<T> = {
 	author: string
 	recipient: string
+	/**
+	 * Epoch ms. The port cleanup daemon drops messages older than 10 s.
+	 */
 	sent: number
 	data: T
 }

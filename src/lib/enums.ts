@@ -1,3 +1,6 @@
+/**
+ * Programs that open ports, in darkweb price order.
+ */
 export enum PortBreakerFiles {
 	brutessh = 'BruteSSH.exe',
 	ftpcrack = 'FTPCrack.exe',
@@ -6,6 +9,9 @@ export enum PortBreakerFiles {
 	sqlinject = 'SQLInject.exe',
 }
 
+/**
+ * Flag names shared by several scripts.
+ */
 export enum CommonArgs {
 	maxHackPercentage = 'max-hack-percentage',
 	maxThreads = 'max-threads',
@@ -15,9 +21,15 @@ export enum CommonArgs {
 	limit = 'limit',
 	hackPercentageSuggestion = 'hack-percentage-suggestion',
 	growThreadSuggestion = 'grow-thread-suggestion',
+	/**
+	 * Key under which `ns.flags` returns positional arguments.
+	 */
 	positional = '_',
 }
 
+/**
+ * Daemons `commands/start` launches, in launch order.
+ */
 export enum DaemonScripts {
 	portCleanupDaemon = 'daemons/PortCleanupDaemon.ts',
 	cnCBroadcasterDaemon = 'daemons/cnc/CnCBroadcasterDaemon.ts',
@@ -26,42 +38,69 @@ export enum DaemonScripts {
 	backd00rDaemon = 'daemons/Backd00rDaemon.ts',
 }
 
+/**
+ * Controller scripts.
+ */
 export enum BatcherScripts {
 	fluffer = 'bin/Fluffer.ts',
 	batcher = 'bin/Batcher.ts',
 	h4cker = 'bin/H4cker.ts',
 }
 
+/**
+ * Worker scripts, copied to every rooted server.
+ */
 export enum LaunchpadScripts {
 	hack = 'launchpad/hack.ts',
 	grow = 'launchpad/grow.ts',
 	weaken = 'launchpad/weaken.ts',
 }
 
+/**
+ * Security one thread adds to its target.
+ */
 export enum Security {
 	hackIncrease = 0.002,
 	growIncrease = 2 * 0.002,
 }
 
+/**
+ * RAM per worker thread in MB, the allocation size of their reservations.
+ */
 export const scriptCost = {
 	hack: 1700,
 	grow: 1750,
 	weaken: 1750,
 } as const
 
+/**
+ * Netscript port of each channel. See `.okf/architecture/ports.md`.
+ */
 export enum PortIndex {
+	/**
+	 * RAM manager requests, from clients to the daemon.
+	 */
 	ramMessagingClientIn = 1,
+	/**
+	 * RAM manager responses, from the daemon to clients.
+	 */
 	ramMessagingServerIn = 2,
 	cncBroadcasting = 3,
 	cncMessaging = 4,
 }
 
+/**
+ * Ports the port cleanup daemon watches.
+ */
 export enum PortCleanup {
 	ramMessagingClientIn = PortIndex.ramMessagingClientIn,
 	ramMessagingServerIn = PortIndex.ramMessagingServerIn,
 	cncMessaging = PortIndex.cncMessaging,
 }
 
+/**
+ * Servers the Backd00r daemon backdoors first: faction invitations and the BitNode exit.
+ */
 export enum BackdoorPropertyServers {
 	csec = 'CSEC',
 	niteSec = 'avmnite-02h',

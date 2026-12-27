@@ -2,6 +2,17 @@ import type { NS, Player, Server } from '@ns'
 import { mockServer } from '/lib/mockServer'
 import * as enums from '/lib/enums'
 
+/**
+ * Thread counts for one HGW batch: hack `hackPercentage` of max money, grow back to max money, weaken back to
+ * minimum security.
+ *
+ * @remarks
+ * Weaken also covers security that is already above minimum before the batch.
+ *
+ * @param hackPercentage - share of max money to hack, 0–1
+ * @param cores - core count of the host running grow and weaken
+ * @throws Error when the target can't be hacked at the current hacking level
+ */
 export function findBatcherThreadCounts(
 	ns: NS,
 	hackPercentage: number,
@@ -42,6 +53,9 @@ export function findBatcherThreadCounts(
 	}
 }
 
+/**
+ * Threads of one batch, and the security its hack and grow add before weaken removes it.
+ */
 export type ResultSetThreads = {
 	threads: HGWThreads
 	totalSecurityIncrease: number

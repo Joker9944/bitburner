@@ -3,6 +3,9 @@ import { Severity } from '/lib/logging/Severity'
 
 const defaultLength = 10000
 
+/**
+ * Shows game toasts for 10 s, prefixed with `[<identifier>]` when one is given.
+ */
 export class Toaster {
 	ns: NS
 
