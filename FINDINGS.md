@@ -23,7 +23,7 @@ Severity: **high** (breaks normal operation), **medium** (breaks a realistic cas
 | F-14 | low      | open      | RAM manager's free RAM ignores scripts it doesn't know about                      |
 | F-15 | low      | open      | `Toaster` silences a type error with `@ts-ignore`                                 |
 | F-16 | medium   | deferred  | Weaken and grow are pinned to home instead of being sized per host                |
-| F-17 | low      | open      | R00ter counts a server as rooted even when `nuke` fails                           |
+| F-17 | low      | fixed     | R00ter counts a server as rooted even when `nuke` fails                           |
 | F-18 | low      | open      | Backd00r never counts its own backdoors, so it never finishes                     |
 | F-19 | medium   | open      | `jump` and `pathfinder` throw unless you are on home or an ancestor of the target |
 | F-20 | medium   | open      | ExpGrinder relaunches before the previous round's threads have exited             |

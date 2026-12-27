@@ -13,7 +13,7 @@ const launchpadScripts = Object.values(enums.LaunchpadScripts)
  *
  * @remarks
  * Runs every owned port breaker and `nuke` on each rootable server, then copies the launchpad workers onto it.
- * Checks again every 10 s while nothing is rootable. Started on home by `commands/start`.
+ * Checks again every 10 s whenever a round roots nothing. Started on home by `commands/start`.
  * See `.okf/scripts/r00ter-daemon.md`.
  */
 export async function main(ns: NS): Promise<void> {
@@ -70,11 +70,9 @@ export class R00terDaemon {
 					.print(missingPortBreakerServersCount)
 			}
 
-			if (hackableServers.length > 0) {
-				for (const node of hackableServers) {
-					this.root(node)
-					this.copyLaunchpad(node)
-				}
+			const rootedServers = hackableServers.filter((server) => this.root(server))
+			rootedServers.forEach((server) => this.copyLaunchpad(server))
+			if (rootedServers.length > 0) {
 				this.portBreakerWarningCount = 0
 			} else {
 				await this.ns.sleep(10000)
@@ -89,7 +87,12 @@ export class R00terDaemon {
 		return portBreakerFiles.filter((portBreaker) => this.ns.fileExists(portBreaker, this.execServerHostname)).length
 	}
 
-	root(server: Server): void {
+	/**
+	 * Opens every port the owned port breakers can, then nukes the server.
+	 *
+	 * @returns whether the server is rooted now
+	 */
+	root(server: Server): boolean {
 		if (this.ns.fileExists(enums.PortBreakerFiles.brutessh, this.execServerHostname)) {
 			this.ns.brutessh(server.hostname)
 		}
@@ -105,11 +108,15 @@ export class R00terDaemon {
 		if (this.ns.fileExists(enums.PortBreakerFiles.sqlinject, this.execServerHostname)) {
 			this.ns.sqlinject(server.hostname)
 		}
-		this.ns.nuke(server.hostname)
+		if (!this.ns.nuke(server.hostname)) {
+			this.logger.warn().withIdentifier(server.hostname).print('Nuke failed')
+			return false
+		}
 		this.rootedServersCount++
 
 		this.logger.info().withIdentifier(server.hostname).print('Rooted')
 		this.toaster.info('Rooted', server.hostname)
+		return true
 	}
 
 	copyLaunchpad(server: Server): void {
