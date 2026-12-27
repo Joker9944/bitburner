@@ -126,12 +126,8 @@ export class LogEntry {
 	}
 }
 
-function defaultFormat(...args: unknown[]) {
-	const format = []
-	for (let i = 0; i < args.length; i++) {
-		format.push('%s')
-	}
-	return format.join(' ')
+function defaultFormat(args: unknown[]): string {
+	return args.map(() => '%s').join(' ')
 }
 
 export enum LogType {
