@@ -19,7 +19,7 @@ const argsSchema = [[enums.CommonArgs.maxThreads, 10000]] as ArgsSchema
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function autocomplete(data: AutocompleteData, args: string[]): unknown {
 	data.flags(argsSchema)
-	return []
+	return [...data.servers]
 }
 
 /**
