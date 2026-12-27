@@ -8,7 +8,7 @@ Severity: **high** (breaks normal operation), **medium** (breaks a realistic cas
 | ID   | Severity | Status    | Summary                                                                           |
 | ---- | -------- | --------- | --------------------------------------------------------------------------------- |
 | F-01 | medium   | fixed     | H4cker and Fluffer reject every flag                                              |
-| F-02 | high     | open      | A request that gets no RAM crashes the controller                                 |
+| F-02 | high     | deferred  | A request that gets no RAM crashes the controller                                 |
 | F-03 | medium   | deferred  | Thread budget ignores affinity                                                    |
 | F-04 | medium   | fixed     | Hack-percentage search can return a negative percentage                           |
 | F-05 | medium   | fixed     | `start` launches a second copy of every daemon                                    |
@@ -20,7 +20,7 @@ Severity: **high** (breaks normal operation), **medium** (breaks a realistic cas
 | F-11 | question | fixed     | `bounds.maxThreads` is a leftover only Fluffer still reads                        |
 | F-12 | low      | fixed     | `freeall` prints total RAM as used RAM                                            |
 | F-13 | low      | fixed     | RAM manager continues after logging a request without data                        |
-| F-14 | low      | open      | RAM manager's free RAM ignores scripts it doesn't know about                      |
+| F-14 | low      | won't fix | RAM manager's free RAM ignores scripts it doesn't know about                      |
 | F-15 | low      | fixed     | `Toaster` silences a type error with `@ts-ignore`                                 |
 | F-16 | medium   | deferred  | Weaken and grow are pinned to home instead of being sized per host                |
 | F-17 | low      | fixed     | R00ter counts a server as rooted even when `nuke` fails                           |
@@ -53,6 +53,7 @@ Severity: **high** (breaks normal operation), **medium** (breaks a realistic cas
   `calculateTotalTickets([])` throws too (`reduce` without an initial value). Likely when home is full and weaken/grow
   are pinned to home (cores > 1), so with many H4ckers.
 - **Intended:** a partially filled batch is either shrunk to what was granted or retried.
+- **Deferred:** with F-16; partial grants mostly come from the pin-to-home workaround.
 
 ## F-03: Thread budget ignores affinity
 
@@ -137,7 +138,8 @@ Severity: **high** (breaks normal operation), **medium** (breaks a realistic cas
 - **Observed:** free RAM is `maxRam − reservations`. Scripts outside `daemons/` and `bin/` that weren't started on a
   reservation (terminal commands, manual runs) are invisible, so `exec` can fail on RAM the manager believes is free.
   Partly offset by the 20 GB `player` reservation on home.
-- **Question:** account for `ramUsed` as well, or accept the gap?
+- **Resolution:** won't fix. The 20 GB `player` reservation on home is the buffer for scripts the manager doesn't
+  know about.
 
 ## F-15: `Toaster` silences a type error with `@ts-ignore`
 
