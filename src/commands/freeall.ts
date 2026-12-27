@@ -21,7 +21,7 @@ export async function main(ns: NS): Promise<void> {
 		})
 
 	const ramTotalFormated = formatter.ram(ramTotal)
-	const ramUsedFormated = formatter.ram(ramTotal)
+	const ramUsedFormated = formatter.ram(ramUsed)
 	const ramAvailableFormated = formatter.ram(ramTotal - ramUsed)
 
 	const padding = Math.max(ramTotalFormated.length, ramUsedFormated.length, ramAvailableFormated.length)
