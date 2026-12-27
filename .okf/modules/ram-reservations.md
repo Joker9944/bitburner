@@ -5,7 +5,7 @@ description: Client, message types and launch helper that controllers use to bor
 resource: src/daemons/ram/
 tags: [library, ram]
 status: stable
-generated: { by: claude/opus-5-5, at: '2026-12-27T13:19:09Z' }
+generated: { by: claude/opus-5-5, at: '2026-12-27T14:55:18Z' }
 verified: [{ by: 'human:joker9944', at: '2026-12-27T13:46:35Z' }]
 sources:
   - id: client
@@ -25,13 +25,13 @@ Terms are explained under [reservation](/glossary/reservation.md).
 
 Created with `createRamClient(ns, identifier)`, a duplex messaging client on ports 2 → 1.[^client]
 
-| Method                        | Returns                              | Notes                                                                   |
-| ----------------------------- | ------------------------------------ | ----------------------------------------------------------------------- |
-| `reserveThreads(...requests)` | reservations grouped by request name | throws `Reservation got rejected` when nothing at all could be reserved |
-| `releaseReservations()`       | nothing                              | releases everything this identifier holds                               |
-| `lookupThreads()`             | weaken-sized threads per server      | free RAM ÷ 1750                                                         |
-| `lookupTotalThreads()`        | sum of the above                     | the thread budget controllers start from                                |
-| `lookupReservations()`        | the full reservation table           | used by the `reservations` command                                      |
+| Method                        | Returns                              | Notes                                                                                                 |
+| ----------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `reserveThreads(...requests)` | reservations grouped by request name | toasts an error and throws, naming the client and the requests, when nothing at all could be reserved |
+| `releaseReservations()`       | nothing                              | releases everything this identifier holds                                                             |
+| `lookupThreads()`             | weaken-sized threads per server      | free RAM ÷ 1750                                                                                       |
+| `lookupTotalThreads()`        | sum of the above                     | the thread budget controllers start from                                                              |
+| `lookupReservations()`        | the full reservation table           | used by the `reservations` command                                                                    |
 
 # Launching (`execReservations`)
 

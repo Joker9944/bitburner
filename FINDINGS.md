@@ -12,7 +12,7 @@ Severity: **high** (breaks normal operation), **medium** (breaks a realistic cas
 | F-03 | medium   | deferred  | Thread budget ignores affinity                                                    |
 | F-04 | medium   | open      | Hack-percentage search can return a negative percentage                           |
 | F-05 | medium   | open      | `start` launches a second copy of every daemon                                    |
-| F-06 | question | decided   | Fully rejected reservation kills the controller instead of retrying               |
+| F-06 | question | fixed     | Fully rejected reservation kills the controller instead of retrying               |
 | F-07 | medium   | open      | `shack-all` picks targets above the hacking level, Batcher then throws            |
 | F-08 | low      | open      | Stale response can be consumed by the next instance with the same identifier      |
 | F-09 | low      | open      | `Logger.print` without a format prints only the first argument                    |
