@@ -1,5 +1,5 @@
 import type { AutocompleteData, NS } from '@ns'
-import { getNetNodes } from '/lib/NetNode'
+import { findNetPath } from '/lib/NetNode'
 import { positionalArgument } from '/lib/positionalArgument'
 import { Logger } from '/lib/logging/Logger'
 
@@ -26,11 +26,9 @@ export async function main(ns: NS): Promise<void> {
 		return
 	}
 
-	const origin = ns.getHostname()
-	const netNodes = getNetNodes(ns)
-	const targetNode = netNodes.find((node) => node.hostname === targetHostname)
-	if (targetNode !== undefined) {
-		targetNode.searchPathUp(origin).forEach((node) => ns.singularity.connect(node.hostname))
+	const path = findNetPath(ns, ns.getHostname(), targetHostname)
+	if (path !== undefined) {
+		path.slice(1).forEach((node) => ns.singularity.connect(node.hostname))
 	} else {
 		new Logger(ns).error().terminal().withFormat('Could not find %s').print(targetHostname)
 	}

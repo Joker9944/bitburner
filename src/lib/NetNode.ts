@@ -17,6 +17,25 @@ export function getNetNode(ns: NS, hostname: string): NetNode {
 }
 
 /**
+ * Connect path between any two servers: up from `fromHostname` to the closest common ancestor, then down to
+ * `toHostname`.
+ *
+ * @returns nodes from `fromHostname` to `toHostname`, both included; `undefined` when either server doesn't exist
+ */
+export function findNetPath(ns: NS, fromHostname: string, toHostname: string): NetNode[] | undefined {
+	const netNodes = getNetNodes(ns)
+	const from = netNodes.find((node) => node.hostname === fromHostname)
+	const to = netNodes.find((node) => node.hostname === toHostname)
+	if (from === undefined || to === undefined) {
+		return undefined
+	}
+	const up = from.ancestors()
+	const down = to.ancestors()
+	const common = up.find((node) => down.includes(node))!
+	return [...up.slice(0, up.indexOf(common) + 1), ...down.slice(0, down.indexOf(common)).reverse()]
+}
+
+/**
  * Every node of `getNetTree`, depth first, `origin` first.
  */
 export function getNetNodes(ns: NS, origin = 'home', maxDepth = -1): NetNode[] {
@@ -71,6 +90,13 @@ export class NetNode {
 		} else {
 			return [this]
 		}
+	}
+
+	/**
+	 * This node and every node above it, up to the tree origin.
+	 */
+	ancestors(): NetNode[] {
+		return this.parent === undefined ? [this] : [this, ...this.parent.ancestors()]
 	}
 
 	/**

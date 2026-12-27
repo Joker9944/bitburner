@@ -5,7 +5,7 @@ description: Shared enums, argument parsing helpers, network traversal and the l
 resource: src/lib/
 tags: [library]
 status: stable
-generated: { by: claude/opus-5-5, at: '2026-12-27T14:56:27Z' }
+generated: { by: claude/opus-5-5, at: '2026-12-27T15:05:32Z' }
 verified: [{ by: 'human:joker9944', at: '2026-12-27T13:46:35Z' }]
 sources:
   - id: enums
@@ -41,7 +41,9 @@ the i-th positional argument from `ns.flags` output, or the default.[^args]
 # Network
 
 `getNetNodes(ns)` returns every server reachable from `home` by recursive `scan`, as a
-flat list. `getNetTree` keeps the tree, each node knowing parent, children and depth.[^netnode]
+flat list. `getNetTree` keeps the tree, each node knowing parent, children and depth.
+`findNetPath(ns, from, to)` gives the connect path between any two servers: up from
+`from` to the closest common ancestor, then down to `to`.[^netnode]
 
 # Hackable now
 

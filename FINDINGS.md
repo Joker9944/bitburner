@@ -25,7 +25,7 @@ Severity: **high** (breaks normal operation), **medium** (breaks a realistic cas
 | F-16 | medium   | deferred  | Weaken and grow are pinned to home instead of being sized per host                |
 | F-17 | low      | fixed     | R00ter counts a server as rooted even when `nuke` fails                           |
 | F-18 | low      | fixed     | Backd00r never counts its own backdoors, so it never finishes                     |
-| F-19 | medium   | open      | `jump` and `pathfinder` throw unless you are on home or an ancestor of the target |
+| F-19 | medium   | fixed     | `jump` and `pathfinder` throw unless you are on home or an ancestor of the target |
 | F-20 | medium   | fixed     | ExpGrinder relaunches before the previous round's threads have exited             |
 | F-21 | low      | fixed     | ExpGrinder's autocomplete offers no servers                                       |
 | F-22 | medium   | fixed     | `crawl` throws on rooted money servers above the hacking level                    |
