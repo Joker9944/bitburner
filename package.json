@@ -1,34 +1,18 @@
 {
-  "name": "bitburner-typescript-template",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "bitburner",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "predocker:build": "git submodule update --init --recursive",
-    "docker:build": "cd typescript-template && docker build -t bitburner-typescript .",
-    "docker:run": "docker run --init --rm -v \"$(pwd)/src:/app/src\" -v \"$(pwd)/NetscriptDefinitions.d.ts:/app/NetscriptDefinitions.d.ts\" -p 12525:12525 --name bitburner-filesync bitburner-typescript",
-    "lint": "eslint . --ext .ts"
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write ."
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/bitburner-official/vscode-template.git"
-  },
-  "author": "SlyCedix",
-  "bugs": {
-    "url": "https://github.com/bitburner-official/vscode-template/issues"
-  },
-  "homepage": "https://github.com/bitburner-official/vscode-template#readme",
   "devDependencies": {
-    "@types/react": "^18.2.18",
-    "@types/react-dom": "^18.2.7",
-    "@typescript-eslint/eslint-plugin": "^5.35.1",
-    "@typescript-eslint/parser": "^5.35.1",
-    "bitburner-filesync": "^1.1.5",
-    "chokidar": "^3.5.3",
-    "concurrently": "^7.4.0",
-    "eslint": "^8.22.0",
-    "fast-glob": "^3.2.12",
-    "sync-directory": "^5.1.7",
-    "typescript": "^4.7.4"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
   }
 }

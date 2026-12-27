@@ -1,25 +1,17 @@
 {
   "include": ["NetscriptDefinitions.d.ts", "src/**/*"],
-  "exclude": ["src/lib/react.ts"],
   "compilerOptions": {
     "module": "esnext",
     "target": "esnext",
-    "moduleResolution": "node",
-    "noImplicitReturns": true,
-    "noImplicitThis": true,
-    "esModuleInterop": true,
-    "inlineSourceMap": true,
-    "inlineSources": true,
+    "moduleResolution": "bundler",
+    "noEmit": true,
     "strict": true,
-    "rootDir": "src/",
-    "outDir": "dist/",
-    "baseUrl": "src/",
-    "allowJs": true,
-    "jsx": "react",
+    "noImplicitReturns": true,
+    "verbatimModuleSyntax": true,
     "paths": {
-      "/*": ["*"],
-      "@ns": ["../NetscriptDefinitions.d.ts"],
-      "@react": ["lib/react.ts"]
+      "@ns": ["./NetscriptDefinitions.d.ts"],
+      "/*": ["./src/*"],
+      "lib/*": ["./src/lib/*"]
     }
   }
 }

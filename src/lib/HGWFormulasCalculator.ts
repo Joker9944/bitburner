@@ -130,11 +130,10 @@ export class HGWFormulasCalculator {
 
 	determineHWGWait(): number {
 		if (this._hgwWait === undefined) {
-			this._hgwWait = [
-				this._ns.formulas.hacking.hackTime(this._targetServer, this._player),
+			this._hgwWait = Math.max(this._ns.formulas.hacking.hackTime(this._targetServer, this._player),
 				this._ns.formulas.hacking.growTime(this._targetServer, this._player),
-				this._ns.formulas.hacking.weakenTime(this._targetServer, this._player),
-			].reduce((a, b) => Math.max(a, b)) + 200
+				this._ns.formulas.hacking.weakenTime(this._targetServer, this._player)
+			) + 200
 		}
 		return this._hgwWait
 	}

@@ -1,0 +1,11 @@
+Port = "12525"
+Directory = "src"
+FileScanInterval = 1000
+
+[FilePatterns]
+Include = ["**/*.ts"]
+Exclude = ["**/*.d.ts"]
+
+[Handlers.NSDefinitions]
+Enable = true
+Destination = "./"
