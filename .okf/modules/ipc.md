@@ -5,7 +5,7 @@ description: Port-based messaging between scripts, with request/response and bro
 resource: src/lib/ipc/
 tags: [library, ipc]
 status: stable
-generated: { by: claude/opus-5-5, at: '2026-12-27T13:19:09Z' }
+generated: { by: claude/opus-5-5, at: '2026-12-27T15:03:26Z' }
 verified: [{ by: 'human:joker9944', at: '2026-12-27T13:46:35Z' }]
 sources:
   - id: port-client
@@ -53,9 +53,10 @@ Every port message is a JSON-serialised envelope.[^port-client]
 # Messaging
 
 A message carries `endpoint` (an enum value of the server), `messageId`
-(`<identifier>-<counter>`) and optional `messageData`. The client sends and then blocks
-on `read` for the next message addressed to it, so it assumes exactly one outstanding
-request per identifier. The server's `listen` returns a handler whose `respond` answers
+(`<identifier>-<pid>-<counter>`) and optional `messageData`. The client sends and then reads
+messages addressed to it until one carries its message id; others, such as a response
+left over from a previous instance, are dropped. It assumes one outstanding request per
+identifier. The server's `listen` returns a handler whose `respond` answers
 the requester.[^messaging]
 
 # Broadcast

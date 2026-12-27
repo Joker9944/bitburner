@@ -14,7 +14,7 @@ Severity: **high** (breaks normal operation), **medium** (breaks a realistic cas
 | F-05 | medium   | fixed     | `start` launches a second copy of every daemon                                    |
 | F-06 | question | fixed     | Fully rejected reservation kills the controller instead of retrying               |
 | F-07 | medium   | fixed     | `shack-all` picks targets above the hacking level, Batcher then throws            |
-| F-08 | low      | open      | Stale response can be consumed by the next instance with the same identifier      |
+| F-08 | low      | fixed     | Stale response can be consumed by the next instance with the same identifier      |
 | F-09 | low      | fixed     | `Logger.print` without a format prints only the first argument                    |
 | F-10 | question | fixed     | Batcher's `--max-hack-percentage` is overwritten on the first refresh             |
 | F-11 | question | fixed     | `bounds.maxThreads` is a leftover only Fluffer still reads                        |
