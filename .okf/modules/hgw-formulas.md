@@ -5,8 +5,8 @@ description: Thread-count and timing calculations for fluffing and batching, bas
 resource: src/lib/formulas/
 tags: [library, formulas, hacking]
 status: stable
-generated: { by: claude/opus-5-5, at: '2026-12-27T13:40:00Z' }
-verified: [{ by: 'human:joker9944', at: '2026-12-27T13:46:35Z' }]
+generated: { by: claude/opus-5-5, at: '2026-12-27T14:16:00Z' }
+verified: [{ by: 'human:joker9944', at: '2026-12-27T13:46:35Z' }, { by: 'human:joker9944', at: '2026-12-27T14:19:36Z' }]
 sources:
   - id: thread-counts
     resource: src/lib/formulas/findBatcherThreadCounts.ts
@@ -16,6 +16,10 @@ sources:
     resource: src/lib/HGWFormulasCalculator.ts
   - id: fluffer-calculator
     resource: src/lib/FlufferCalculator.ts
+  - id: server-value
+    resource: src/lib/calculateServerValue.ts
+  - id: exp-cost
+    resource: src/lib/formulas/findExpCost.ts
 ---
 
 # Overview
@@ -69,6 +73,17 @@ Batcher's stateful wrapper around the two functions above.[^hgw-calculator]
 Fluffer's simpler counterpart: weaken threads to reach minimum security, weaken time, the
 slower of grow and weaken time, and whether home has extra cores.[^fluffer-calculator]
 
+# Server value
+
+`calculateServerValue(calculator)` ranks targets for [`crawl`](/scripts/crawl.md):
+`(money/s + hack exp/s × 40) / threads per batch`, each term weightable. The factor 40
+(`MoneyValue.exp`) converts experience into money-equivalent.[^server-value]
+
+# Exp cost
+
+`findExpCost(level)` estimates the total hacking experience needed to reach a level,
+including player and BitNode multipliers.[^exp-cost]
+
 [^thread-counts]: `src/lib/formulas/findBatcherThreadCounts.ts`
 
 [^hack-percentage]: `src/lib/formulas/findBatcherHackingPercentage.ts`
@@ -76,3 +91,7 @@ slower of grow and weaken time, and whether home has extra cores.[^fluffer-calcu
 [^hgw-calculator]: `src/lib/HGWFormulasCalculator.ts`
 
 [^fluffer-calculator]: `src/lib/FlufferCalculator.ts`
+
+[^server-value]: `src/lib/calculateServerValue.ts`
+
+[^exp-cost]: `src/lib/formulas/findExpCost.ts`
