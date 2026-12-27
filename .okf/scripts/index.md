@@ -38,4 +38,4 @@
 - [pathfinder](pathfinder.md) - prints the connect path to a server.
 - [sbuy](sbuy.md) - buys TOR and port breakers.
 - [infiltrations](infiltrations.md) - lists infiltration targets by reward.
-- [Small commands](small-commands.md) - collect-lit, karma, print-port, playground.
+- [Small commands](small-commands.md) - collect-lit, karma, print-port, sync, playground.
