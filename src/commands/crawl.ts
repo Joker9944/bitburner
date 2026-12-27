@@ -9,6 +9,7 @@ import { mockMaxServer } from '/lib/mockServer'
 import type { ArgsSchema } from '/lib/ArgsSchema'
 import * as enums from '/lib/enums'
 import { positionalArgument } from '/lib/positionalArgument'
+import { canHack } from '/lib/canHack'
 
 const headers = {
 	rooted: '>',
@@ -135,7 +136,7 @@ class NetNodePrinter {
 				.print(indent(node.depth), ...data)
 		}
 		// Hacking hints
-		if (server.moneyMax !== 0 && server.hasAdminRights) {
+		if (server.moneyMax !== 0 && canHack(server, this.hackingLevel)) {
 			// TODO get values from CnC Daemon
 			const calculator = new HGWFormulasCalculator(this._ns, mockMaxServer(server), 0.3, 0.1)
 			this._logger

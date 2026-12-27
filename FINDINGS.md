@@ -13,7 +13,7 @@ Severity: **high** (breaks normal operation), **medium** (breaks a realistic cas
 | F-04 | medium   | open      | Hack-percentage search can return a negative percentage                           |
 | F-05 | medium   | fixed     | `start` launches a second copy of every daemon                                    |
 | F-06 | question | fixed     | Fully rejected reservation kills the controller instead of retrying               |
-| F-07 | medium   | open      | `shack-all` picks targets above the hacking level, Batcher then throws            |
+| F-07 | medium   | fixed     | `shack-all` picks targets above the hacking level, Batcher then throws            |
 | F-08 | low      | open      | Stale response can be consumed by the next instance with the same identifier      |
 | F-09 | low      | open      | `Logger.print` without a format prints only the first argument                    |
 | F-10 | question | fixed     | Batcher's `--max-hack-percentage` is overwritten on the first refresh             |
@@ -28,7 +28,7 @@ Severity: **high** (breaks normal operation), **medium** (breaks a realistic cas
 | F-19 | medium   | open      | `jump` and `pathfinder` throw unless you are on home or an ancestor of the target |
 | F-20 | medium   | open      | ExpGrinder relaunches before the previous round's threads have exited             |
 | F-21 | low      | open      | ExpGrinder's autocomplete offers no servers                                       |
-| F-22 | medium   | open      | `crawl` throws on rooted money servers above the hacking level                    |
+| F-22 | medium   | fixed     | `crawl` throws on rooted money servers above the hacking level                    |
 | F-23 | medium   | open      | `infiltrations` reads a private field and overruns short lists                    |
 | F-24 | low      | open      | `findExpCost` mixes up multipliers and returns an arbitrary exp in the level      |
 | F-25 | low      | won't fix | `playground` throws when no `bin/` script runs on home                            |

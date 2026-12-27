@@ -5,7 +5,7 @@ description: Shared enums, argument parsing helpers, network traversal and the l
 resource: src/lib/
 tags: [library]
 status: stable
-generated: { by: claude/opus-5-5, at: '2026-12-27T13:19:09Z' }
+generated: { by: claude/opus-5-5, at: '2026-12-27T14:56:27Z' }
 verified: [{ by: 'human:joker9944', at: '2026-12-27T13:46:35Z' }]
 sources:
   - id: enums
@@ -16,6 +16,8 @@ sources:
     resource: src/lib/NetNode.ts
   - id: running
     resource: src/lib/runningHackingScripts.ts
+  - id: can-hack
+    resource: src/lib/canHack.ts
 ---
 
 # enums
@@ -41,6 +43,11 @@ the i-th positional argument from `ns.flags` output, or the default.[^args]
 `getNetNodes(ns)` returns every server reachable from `home` by recursive `scan`, as a
 flat list. `getNetTree` keeps the tree, each node knowing parent, children and depth.[^netnode]
 
+# Hackable now
+
+`canHack(server, hackingLevel)` is true when the server is rooted and the hacking level
+meets its requirement, the condition for hack, grow and weaken to work.[^can-hack]
+
 # Waiting for leftover workers
 
 `runningHackingScripts(ns, target)` blocks until no launchpad worker on any server still
@@ -54,3 +61,5 @@ overlaps the previous one's workers.[^running]
 [^netnode]: `src/lib/NetNode.ts`
 
 [^running]: `src/lib/runningHackingScripts.ts`
+
+[^can-hack]: `src/lib/canHack.ts`

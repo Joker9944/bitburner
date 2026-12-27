@@ -5,7 +5,7 @@ description: Prints the network as a tree with rooting status, hacking stats and
 resource: src/commands/crawl.ts
 tags: [command, network]
 status: stable
-generated: { by: claude/opus-5-5, at: '2026-12-27T14:08:51Z' }
+generated: { by: claude/opus-5-5, at: '2026-12-27T14:56:27Z' }
 verified: [{ by: 'human:joker9944', at: '2026-12-27T14:19:36Z' }]
 sources:
   - id: crawl
@@ -32,7 +32,7 @@ run commands/crawl.ts [<origin>] [--max-depth -1] [--watch]
 | Backdoor     | rooted, not purchased, no backdoor | hint that a backdoor can be installed                                                                                             |
 | Requirements | not rooted                         | hacking level and port breakers, owned vs required                                                                                |
 | Specs        | data available                     | security above minimum, money, growth rate                                                                                        |
-| Hacking      | rooted, has money                  | money and hack exp per second, threads and [server value](/modules/hgw-formulas.md#server-value) for a batch at 30 % of max money |
+| Hacking      | hackable now, has money            | money and hack exp per second, threads and [server value](/modules/hgw-formulas.md#server-value) for a batch at 30 % of max money |
 | Hardware     | has RAM                            | cores and RAM use                                                                                                                 |
 
 The hacking line assumes a prepped server and a fixed 30 % hack, not the live
