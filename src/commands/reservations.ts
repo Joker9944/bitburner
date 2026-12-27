@@ -3,7 +3,7 @@ import { Logger } from '/lib/logging/Logger'
 import { createRamClient } from '/daemons/ram/IpcRamClient'
 import { Formatter } from '/lib/logging/Formatter'
 
-const identifier = 'command-threads'
+const identifier = 'command-reservations'
 
 /**
  * Prints the RAM manager's reservations per server, with owner, size and timeout, and network totals.
