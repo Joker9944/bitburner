@@ -1,4 +1,4 @@
-import type { AutocompleteData, InfiltrationLocation, NS } from '@ns'
+import type { AutocompleteData, NS } from '@ns'
 import { Logger } from '/lib/logging/Logger'
 import type { ArgsSchema } from '/lib/ArgsSchema'
 import * as enums from '/lib/enums'
@@ -50,7 +50,7 @@ export async function main(ns: NS): Promise<void> {
 	if (difficulty != 'impossible') {
 		const maxDifficulty = difficultyMap[difficulty]
 		if (maxDifficulty !== undefined) {
-			infiltrations = infiltrations.filter((infiltration) => infiltration['difficulty'] < maxDifficulty)
+			infiltrations = infiltrations.filter((infiltration) => infiltration.difficulty < maxDifficulty)
 		}
 	}
 
@@ -66,26 +66,20 @@ export async function main(ns: NS): Promise<void> {
 			break
 		case 'difficulty':
 			infiltrations = infiltrations
-				.sort((a, b) => {
-					const aInfiltrationData = extractInfiltrationData(a)
-					const bInfiltrationData = extractInfiltrationData(b)
-					return bInfiltrationData['maxClearanceLevel'] - aInfiltrationData['maxClearanceLevel']
-				})
+				.sort((a, b) => b.maxClearanceLevel - a.maxClearanceLevel)
 				.sort((a, b) => b.difficulty - a.difficulty)
 			break
 	}
 
 	logger.logEntry().terminal().print('~~~~~~~~~~ Beginning infiltrations ~~~~~~~~~~')
 	logger.logEntry().terminal().print(' ')
-	for (let i = 0; i < limit; i++) {
-		const infiltration = infiltrations[i]
-		const infiltrationData = extractInfiltrationData(infiltration)
+	for (const infiltration of infiltrations.slice(0, limit)) {
 		logger.logEntry().terminal().withFormat('%s -> %s').print(infiltration.location.city, infiltration.location.name)
 		logger
 			.logEntry()
 			.terminal()
 			.withFormat('Difficulty: %s, Level: %s')
-			.print(determineDifficulty(infiltration.difficulty), infiltrationData['maxClearanceLevel'])
+			.print(determineDifficulty(infiltration.difficulty), infiltration.maxClearanceLevel)
 		logger
 			.logEntry()
 			.terminal()
@@ -109,8 +103,4 @@ function determineDifficulty(difficulty: number): string {
 	} else {
 		return 'Impossible'
 	}
-}
-
-function extractInfiltrationData(infiltration: InfiltrationLocation): Record<string, number> {
-	return (infiltration.location as unknown as Record<string, unknown>)['infiltrationData'] as Record<string, number>
 }
