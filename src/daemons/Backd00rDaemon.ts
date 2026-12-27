@@ -4,15 +4,16 @@ import { Toaster } from 'lib/logging/Toaster'
 import type { NetNode } from 'lib/NetNode'
 import { getNetNodes } from 'lib/NetNode'
 import * as enums from '/lib/enums'
+import { canHack } from '/lib/canHack'
 
 const backdoorPropertyServers = Object.values(enums.BackdoorPropertyServers) as string[]
 
 /**
- * Installs a backdoor on every rooted server, faction servers first, then exits.
+ * Installs a backdoor on every server as soon as it is hackable, faction servers first, then exits.
  *
  * @remarks
  * Requires Singularity. Moves the player's terminal to each target and back to home, interrupting whatever
- * happens in the terminal. Checks again every 10 s while no rooted server is left without a backdoor.
+ * happens in the terminal. Checks again every 10 s while no hackable server is left without a backdoor.
  * See `.okf/scripts/backd00r-daemon.md`.
  */
 export async function main(ns: NS): Promise<void> {
@@ -50,10 +51,11 @@ export class Backd00rDaemon {
 
 	async main(): Promise<void> {
 		while (this.backdooredServersCount < this.net.length) {
+			const hackingLevel = this.ns.getHackingLevel()
 			const backdoorableServers = this.net
 				.filter((node) => {
 					const server = this.ns.getServer(node.hostname)
-					return !server.backdoorInstalled && server.hasAdminRights
+					return !server.backdoorInstalled && canHack(server, hackingLevel)
 				})
 				.sort((a, b) => {
 					const serverA = this.ns.getServer(a.hostname)
@@ -88,6 +90,7 @@ export class Backd00rDaemon {
 		})
 		await this.ns.singularity.installBackdoor()
 		this.ns.singularity.connect(this.execServerHostname)
+		this.backdooredServersCount++
 		this.logger.info().withIdentifier(target.hostname).print('Installed backdoor')
 		this.toaster.info('Installed backdoor', target.hostname)
 	}
