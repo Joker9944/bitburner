@@ -4,11 +4,21 @@ import type { Envelop } from '/lib/ipc/IpcPortClient'
 import { IpcPortClient } from '/lib/ipc/IpcPortClient'
 import * as enums from 'lib/enums'
 
+/**
+ * Identifier of the daemon. It never receives messages.
+ */
 export const portCleanupIdentifier = 'port-cleanup-daemon'
 const allActivePorts = Object.values(enums.PortCleanup).filter((value) => Number.isInteger(value))
 
 const timeout = 10000
 
+/**
+ * Every 10 s, drops the first message of each messaging port when it is older than 10 s.
+ *
+ * @remarks
+ * Keeps a message whose recipient is gone from blocking a port forever. The broadcast port is not cleaned.
+ * See `.okf/scripts/port-cleanup-daemon.md`.
+ */
 export async function main(ns: NS): Promise<void> {
 	ns.disableLog('ALL')
 

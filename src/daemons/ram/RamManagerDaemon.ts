@@ -7,11 +7,23 @@ import { RamManagerEndpoints } from '/daemons/ram/RamManagerEndpoints'
 import { getNetNodes } from '/lib/NetNode'
 import * as enums from '/lib/enums'
 
+/**
+ * Recipient identifier of the daemon.
+ */
 export const ramManagerIdentifier = 'daemon-ram-manager'
 const continuousReservationsOwner = ramManagerIdentifier + '-continuous'
 const hardReservationsOwner = ramManagerIdentifier + '-hard'
 const timeoutBuffer = 2000
 
+/**
+ * Lends the RAM of all rooted servers as reservations, answering one request at a time until killed.
+ *
+ * @remarks
+ * Started on home by `commands/start`. Before each request it rescans rooted servers, reserves the RAM of running
+ * `daemons/` and `bin/` scripts, and drops timed-out reservations. 20 GB on home stay reserved for the player.
+ * Free RAM is max RAM minus reservations; the game's actual usage is not read.
+ * See `.okf/scripts/ram-manager-daemon.md`.
+ */
 export async function main(ns: NS): Promise<void> {
 	ns.disableLog('ALL')
 
@@ -129,6 +141,9 @@ class RamManagerDaemon {
 			.forEach((server) => (this._ramTable[server.hostname] = server.maxRam * 1000))
 	}
 
+	/**
+	 * Reserves the RAM of running `daemons/` and `bin/` scripts, so it is not lent out.
+	 */
 	updateContinuousReservations(): void {
 		this.releaseReservations(continuousReservationsOwner)
 		const processesByHost = Object.keys(this._ramTable).map((hostname) => {
@@ -170,6 +185,11 @@ class RamManagerDaemon {
 		}
 	}
 
+	/**
+	 * Places a request's tickets on hosts in affinity order, filling each host before the next.
+	 *
+	 * @returns RAM in MB per host. Less than requested when the network is full.
+	 */
 	calculateRamAllocations(request: ReservationRequest): Allotments {
 		const requestedRam = request.allocationSize * request.tickets
 		let ramTableKeys = Object.keys(this._ramTable)
@@ -233,6 +253,10 @@ class RamManagerDaemon {
 		return ramPerServer
 	}
 
+	/**
+	 * @param allocationSize - in MB; RAM per host is rounded down to whole allocations
+	 * @param ignoredReservationOwner - reservations of this owner count as free
+	 */
 	calculateTotalUnreservedRam(allocationSize: number, ignoredReservationOwner?: string): Allotments {
 		const ramTableKeys = Object.keys(this._ramTable)
 

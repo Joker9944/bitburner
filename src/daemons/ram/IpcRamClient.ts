@@ -6,6 +6,12 @@ import type { Allotments, RamMessageType, ReservationRequest, ReservationsByKey 
 import { RamManagerEndpoints } from '/daemons/ram/RamManagerEndpoints'
 import * as enums from '/lib/enums'
 
+/**
+ * Client for the RAM manager daemon.
+ *
+ * @param identifier - owner of the reservations. Each identifier holds one set of reservations, so every
+ * controller needs its own.
+ */
 export function createRamClient(ns: NS, identifier: string): IpcRamClient {
 	const client = duplex<RamMessageType>(
 		ns,
@@ -17,6 +23,9 @@ export function createRamClient(ns: NS, identifier: string): IpcRamClient {
 	return new IpcRamClient(client)
 }
 
+/**
+ * Request/response client for the RAM manager daemon.
+ */
 export class IpcRamClient {
 	private readonly _client: IpcMessagingClient<RamMessageType>
 
@@ -24,6 +33,12 @@ export class IpcRamClient {
 		this._client = client
 	}
 
+	/**
+	 * Replaces all reservations of this client with new ones, one set per request.
+	 *
+	 * @returns reservations by request name. A name is missing when nothing could be reserved for it.
+	 * @throws Error when nothing at all could be reserved
+	 */
 	async reserveThreads(...reservations: ReservationRequest[]): Promise<ReservationsByKey> {
 		const response = await this._client.post(RamManagerEndpoints.requestReservation, reservations)
 		const data = response.messageData as ReservationsByKey
@@ -35,10 +50,19 @@ export class IpcRamClient {
 		}
 	}
 
+	/**
+	 * Drops all reservations of this client.
+	 */
 	async releaseReservations(): Promise<void> {
 		await this._client.get(RamManagerEndpoints.releaseReservation)
 	}
 
+	/**
+	 * Unreserved RAM per rooted server, in weaken-sized threads.
+	 *
+	 * @remarks
+	 * This client's own reservations count as free, since its next request replaces them.
+	 */
 	async lookupThreads(): Promise<Allotments> {
 		const response = await this._client.get(RamManagerEndpoints.lookupFreeRamByAllotments, enums.scriptCost.weaken)
 
@@ -48,6 +72,9 @@ export class IpcRamClient {
 		return Object.fromEntries(entries)
 	}
 
+	/**
+	 * Sum of `lookupThreads` over all servers.
+	 */
 	async lookupTotalThreads(): Promise<number> {
 		const data = await this.lookupThreads()
 		const values = Object.values(data)
@@ -57,11 +84,17 @@ export class IpcRamClient {
 		return Object.values(data).reduce((a, b) => a + b)
 	}
 
+	/**
+	 * The manager's whole reservation table, by hostname.
+	 */
 	async lookupReservations(): Promise<ReservationsByKey> {
 		const response = await this._client.get(RamManagerEndpoints.lookupReservations)
 		return response.messageData as ReservationsByKey
 	}
 
+	/**
+	 * @param ram - in MB
+	 */
 	mapRamToThreads(ram: number): number {
 		return Math.floor(ram / enums.scriptCost.weaken)
 	}

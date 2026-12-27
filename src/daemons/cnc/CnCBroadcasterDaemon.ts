@@ -8,9 +8,24 @@ import { simplex } from '/lib/ipc/messaging/IpcMessagingServer'
 import { CnCEndpoints } from '/daemons/cnc/CnCEndpoints'
 import { Logger } from '/lib/logging/Logger'
 
+/**
+ * Recipient identifier of the daemon.
+ */
 export const cncDaemonIdentifier = 'daemon-cnc'
+/**
+ * Where the bounds persist; read at start, written on every `set`.
+ */
 export const cncDataFile = '/data/cnc.json'
 
+/**
+ * Holds the bounds, broadcasts them on port 3 and answers `get`/`set` requests on port 4 until killed.
+ *
+ * `run daemons/cnc/CnCBroadcasterDaemon.ts [--max-hack-percentage 0.3] [--max-threads 500]`
+ *
+ * @remarks
+ * The flags are only used when no bounds have been persisted yet.
+ * See `.okf/scripts/cnc-broadcaster-daemon.md`.
+ */
 export async function main(ns: NS): Promise<void> {
 	ns.disableLog('ALL')
 

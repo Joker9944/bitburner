@@ -2,6 +2,12 @@ import type { NS } from '@ns'
 import type { Reservation } from '/daemons/ram/RamMessageType'
 import { calculateTickets } from '/daemons/ram/RamMessageType'
 
+/**
+ * Starts `script` on every reserved host, with as many threads as the reservation holds tickets.
+ *
+ * @param args - passed on to the script
+ * @returns threads actually started. Execs that fail are skipped, so this can be less than the reserved total.
+ */
 export function execReservations(
 	ns: NS,
 	reservations: Reservation[],
