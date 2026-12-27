@@ -1,7 +1,14 @@
-import type { NS } from '@ns'
+import type { NS, ToastVariant } from '@ns'
 import { Severity } from '/lib/logging/Severity'
 
 const defaultLength = 10000
+
+const toastVariants: Record<Severity, ToastVariant> = {
+	[Severity.success]: 'success',
+	[Severity.info]: 'info',
+	[Severity.warning]: 'warning',
+	[Severity.error]: 'error',
+}
 
 /**
  * Shows game toasts for 10 s, prefixed with `[<identifier>]` when one is given.
@@ -59,9 +66,6 @@ export class Toaster {
 		if (identifier) {
 			message = '[' + identifier + '] ' + message
 		}
-		// TODO this is not needed anymore after update
-		// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-		// @ts-ignore
-		this.ns.toast(message, severity.toLowerCase(), defaultLength)
+		this.ns.toast(message, toastVariants[severity], defaultLength)
 	}
 }
