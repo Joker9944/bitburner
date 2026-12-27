@@ -1,4 +1,4 @@
-import {NS, Player, Server} from "@ns";
+import type { NS, Player, Server } from '@ns'
 
 export class FlufferCalculator {
 	private readonly _ns: NS
@@ -11,7 +11,7 @@ export class FlufferCalculator {
 		this._ns = ns
 
 		this._player = ns.getPlayer()
-		this._homeServer = ns.getServer("home")
+		this._homeServer = ns.getServer('home')
 		this._targetServer = targetServer
 	}
 
@@ -53,7 +53,7 @@ export class FlufferCalculator {
 
 	update(): void {
 		this._player = this._ns.getPlayer()
-		this._homeServer = this._ns.getServer("home")
+		this._homeServer = this._ns.getServer('home')
 		this._targetServer = this._ns.getServer(this._targetServer.hostname)
 	}
 }

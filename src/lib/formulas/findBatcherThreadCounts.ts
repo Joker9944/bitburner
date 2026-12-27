@@ -1,9 +1,14 @@
-import {NS, Player, Server} from '@ns'
-import {mockServer} from '/lib/mockServer';
+import type { NS, Player, Server } from '@ns'
+import { mockServer } from '/lib/mockServer'
 import * as enums from '/lib/enums'
 
-export function findBatcherThreadCounts(ns: NS, hackPercentage: number,
-										player: Player, targetServer: Server, cores: number): ResultSetThreads {
+export function findBatcherThreadCounts(
+	ns: NS,
+	hackPercentage: number,
+	player: Player,
+	targetServer: Server,
+	cores: number,
+): ResultSetThreads {
 	const targetServerPrediction = mockServer(targetServer)
 
 	// hack
@@ -33,7 +38,7 @@ export function findBatcherThreadCounts(ns: NS, hackPercentage: number,
 			hackThreadCount: hackThreads,
 			growThreadCount: growThreads,
 			weakenThreadCount: weakenThreads,
-		}
+		},
 	}
 }
 

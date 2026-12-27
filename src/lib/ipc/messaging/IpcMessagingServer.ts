@@ -1,7 +1,7 @@
-import {NS} from '@ns'
-import {IpcPortClient} from "/lib/ipc/IpcPortClient";
-import {Message} from "/lib/ipc/messaging/Message";
-import {Request} from "/lib/ipc/messaging/Request";
+import type { NS } from '@ns'
+import { IpcPortClient } from '/lib/ipc/IpcPortClient'
+import type { Message } from '/lib/ipc/messaging/Message'
+import type { Request } from '/lib/ipc/messaging/Request'
 
 export function simplex<T>(ns: NS, identifier: string, port: number): IpcMessagingServer<T> {
 	return new IpcMessagingServer(new IpcPortClient<Message<T>>(ns, identifier, port))
@@ -24,7 +24,7 @@ export class IpcMessagingServer<T> {
 			endpoint: envelope.data.endpoint,
 			messageId: envelope.data.messageId,
 			requester: envelope.author,
-			messageData: envelope.data.messageData
+			messageData: envelope.data.messageData,
 		})
 	}
 }
@@ -42,7 +42,7 @@ export class RequestHandler<T> {
 		const message: Message<T> = {
 			endpoint: this.request.endpoint,
 			messageId: this.request.messageId,
-			messageData: data
+			messageData: data,
 		}
 
 		await this._portClient.write(this.request.requester, message)

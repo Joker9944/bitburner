@@ -17,6 +17,7 @@ export default defineConfig(
 			'@typescript-eslint/no-floating-promises': 'error',
 			'@typescript-eslint/naming-convention': 'warn',
 			'@typescript-eslint/no-deprecated': 'warn',
+			'@typescript-eslint/consistent-type-imports': 'error',
 		},
 	},
 	prettier,

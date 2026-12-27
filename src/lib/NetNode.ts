@@ -1,4 +1,4 @@
-import {NS} from '@ns'
+import type { NS } from '@ns'
 
 export function getNetTree(ns: NS, origin = 'home', maxDepth = -1): NetNode {
 	return buildNetNode(ns, origin, origin, 0, maxDepth)

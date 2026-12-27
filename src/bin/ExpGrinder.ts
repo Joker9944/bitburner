@@ -1,20 +1,20 @@
-import {AutocompleteData, NS} from '@ns'
-import {Logger} from '/lib/logging/Logger'
-import {Toaster} from '/lib/logging/Toaster'
-import {FlufferCalculator} from '/lib/FlufferCalculator'
-import {createRamClient, IpcRamClient} from '/daemons/ram/IpcRamClient'
-import {calculateTotalTickets, Reservation} from '/daemons/ram/RamMessageType'
-import {execReservations} from '/daemons/ram/execReservations'
-import {positionalArgument} from '/lib/positionalArgument'
-import {ArgsSchema} from '/lib/ArgsSchema'
+import type { AutocompleteData, NS } from '@ns'
+import { Logger } from '/lib/logging/Logger'
+import { Toaster } from '/lib/logging/Toaster'
+import { FlufferCalculator } from '/lib/FlufferCalculator'
+import type { IpcRamClient } from '/daemons/ram/IpcRamClient'
+import { createRamClient } from '/daemons/ram/IpcRamClient'
+import type { Reservation } from '/daemons/ram/RamMessageType'
+import { calculateTotalTickets } from '/daemons/ram/RamMessageType'
+import { execReservations } from '/daemons/ram/execReservations'
+import { positionalArgument } from '/lib/positionalArgument'
+import type { ArgsSchema } from '/lib/ArgsSchema'
 import * as enums from 'lib/enums'
 
 const identifierPrefix = 'exp-grinder-'
 const refreshPeriod = 60000
 
-const argsSchema = [
-	[enums.CommonArgs.maxThreads, 10000],
-] as ArgsSchema
+const argsSchema = [[enums.CommonArgs.maxThreads, 10000]] as ArgsSchema
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function autocomplete(data: AutocompleteData, args: string[]): unknown {
@@ -23,7 +23,7 @@ export function autocomplete(data: AutocompleteData, args: string[]): unknown {
 }
 
 export async function main(ns: NS): Promise<void> {
-	ns.disableLog('ALL');
+	ns.disableLog('ALL')
 
 	const args = ns.flags(argsSchema)
 	const maxThreads = args[enums.CommonArgs.maxThreads] as number
@@ -43,7 +43,7 @@ class ExpGrinder {
 	private _maxThreads = 0
 	private _reservations: Reservation[] = []
 	private _reservedThreads = 0
-	private _lastRefresh = (-refreshPeriod) - 1
+	private _lastRefresh = -refreshPeriod - 1
 	private _batch = 1
 
 	constructor(ns: NS, maxThreads: number, targetServerHostname: string) {
@@ -67,39 +67,44 @@ class ExpGrinder {
 				this._maxThreads = await this.determineMaxThreads()
 
 				const reservationTime = batchDuration > refreshPeriod ? batchDuration : refreshPeriod + batchDuration // TODO improve less than calculation
-				this._reservations = (await this._ramClient.reserveThreads({
-					name: 'weaken',
-					tickets: this._maxThreads,
-					allocationSize: enums.ScriptCost.weaken,
-					duration: reservationTime,
-					affinity: {
-						hostnames: ['home'],
-						anti: false,
-						hard: this._calculator.ownsAdditionalCores()
-					}
-				})).weaken
+				this._reservations = (
+					await this._ramClient.reserveThreads({
+						name: 'weaken',
+						tickets: this._maxThreads,
+						allocationSize: enums.ScriptCost.weaken,
+						duration: reservationTime,
+						affinity: {
+							hostnames: ['home'],
+							anti: false,
+							hard: this._calculator.ownsAdditionalCores(),
+						},
+					})
+				).weaken
 				this._reservedThreads = calculateTotalTickets(this._reservations)
 			}
 
-			const startedThreads = execReservations(this._ns, this._reservations, enums.LaunchpadScripts.weaken,
-				this._calculator.targetServer.hostname);
+			const startedThreads = execReservations(
+				this._ns,
+				this._reservations,
+				enums.LaunchpadScripts.weaken,
+				this._calculator.targetServer.hostname,
+			)
 
 			if (startedThreads !== this._reservedThreads) {
-				this._logger.error()
+				this._logger
+					.error()
 					.withIdentifier(this._batch)
 					.withFormat('Started threads do not match reserved threads %s != %s')
 					.print(startedThreads, this._reservedThreads)
 				this._toaster.error('Reservation mismatch', this._calculator.targetServer.hostname)
 			}
 
-			this._logger.info()
-				.withIdentifier(this._batch)
-				.withFormat('G %s / R %s')
-				.print(startedThreads, this._reservedThreads)
-			this._logger.info()
+			this._logger.info().withIdentifier(this._batch).withFormat('G %s / R %s').print(startedThreads, this._reservedThreads)
+			this._logger
+				.info()
 				.withIdentifier(this._batch)
 				.withFormat('Duration %s')
-				.print(this._ns.tFormat(batchDuration, true))
+				.print(this._ns.format.time(batchDuration, true))
 
 			await this._ns.sleep(batchDuration)
 

@@ -1,4 +1,4 @@
-import {NetscriptPort, NS} from '@ns'
+import type { NetscriptPort, NS } from '@ns'
 
 // TODO implement a max amount of tried
 export class IpcPortClient<T> {
@@ -10,11 +10,11 @@ export class IpcPortClient<T> {
 	constructor(ns: NS, identifier: string, portIn: number, portOut?: number) {
 		this._ns = ns
 		this.identifier = identifier
-		this._portHandleIn = ns.getPortHandle(portIn)
+		this._portHandleIn = ns.port.getHandle(portIn)
 		if (portOut === undefined) {
-			this._portHandleOut = ns.getPortHandle(portIn)
+			this._portHandleOut = ns.port.getHandle(portIn)
 		} else {
-			this._portHandleOut = ns.getPortHandle(portOut)
+			this._portHandleOut = ns.port.getHandle(portOut)
 		}
 	}
 

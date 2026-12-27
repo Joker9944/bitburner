@@ -19,23 +19,23 @@ export enum CommonArgs {
 }
 
 export enum DaemonScripts {
-	portCleanupDaemon = '/daemons/PortCleanupDaemon.js',
-	cnCBroadcasterDaemon = '/daemons/cnc/CnCBroadcasterDaemon.js',
-	r00terDaemon = '/daemons/R00terDaemon.js',
-	ramManagerDaemon = '/daemons/ram/RamManagerDaemon.js',
-	backd00rDaemon = '/daemons/Backd00rDaemon.js',
+	portCleanupDaemon = 'daemons/PortCleanupDaemon.ts',
+	cnCBroadcasterDaemon = 'daemons/cnc/CnCBroadcasterDaemon.ts',
+	r00terDaemon = 'daemons/R00terDaemon.ts',
+	ramManagerDaemon = 'daemons/ram/RamManagerDaemon.ts',
+	backd00rDaemon = 'daemons/Backd00rDaemon.ts',
 }
 
 export enum BatcherScripts {
-	fluffer = '/bin/Fluffer.js',
-	batcher = '/bin/Batcher.js',
-	h4cker = '/bin/H4cker.js',
+	fluffer = 'bin/Fluffer.ts',
+	batcher = 'bin/Batcher.ts',
+	h4cker = 'bin/H4cker.ts',
 }
 
 export enum LaunchpadScripts {
-	hack = '/launchpad/hack.js',
-	grow = '/launchpad/grow.js',
-	weaken = '/launchpad/weaken.js',
+	hack = 'launchpad/hack.ts',
+	grow = 'launchpad/grow.ts',
+	weaken = 'launchpad/weaken.ts',
 }
 
 export enum Security {
@@ -43,11 +43,11 @@ export enum Security {
 	growIncrease = 2 * 0.002,
 }
 
-export enum ScriptCost {
-	hack = 1700,
-	grow = 1750,
-	weaken = 1750,
-}
+export const ScriptCost = {
+	hack: 1700,
+	grow: 1750,
+	weaken: 1750,
+} as const
 
 export enum PortIndex {
 	ramMessagingClientIn = 1,
@@ -59,7 +59,7 @@ export enum PortIndex {
 export enum PortCleanup {
 	ramMessagingClientIn = PortIndex.ramMessagingClientIn,
 	ramMessagingServerIn = PortIndex.ramMessagingServerIn,
-	cncMessaging = PortIndex.cncMessaging
+	cncMessaging = PortIndex.cncMessaging,
 }
 
 export enum BackdoorPropertyServers {
@@ -72,5 +72,5 @@ export enum BackdoorPropertyServers {
 
 // multipliers to convert value to money
 export enum MoneyValue {
-	exp = 40
+	exp = 40,
 }

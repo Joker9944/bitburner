@@ -1,10 +1,12 @@
-import {NS} from "@ns";
-import {create, IpcBroadcastServer} from "/lib/ipc/broadcast/IpcBroadcastServer";
-import {Bounds} from "/daemons/cnc/Bounds";
+import type { NS } from '@ns'
+import type { IpcBroadcastServer } from '/lib/ipc/broadcast/IpcBroadcastServer'
+import { create } from '/lib/ipc/broadcast/IpcBroadcastServer'
+import type { Bounds } from '/daemons/cnc/Bounds'
 import * as enums from 'lib/enums'
-import {IpcMessagingServer, simplex} from "/lib/ipc/messaging/IpcMessagingServer";
-import {CnCEndpoints} from "/daemons/cnc/CnCEndpoints";
-import {Logger} from "/lib/logging/Logger";
+import type { IpcMessagingServer } from '/lib/ipc/messaging/IpcMessagingServer'
+import { simplex } from '/lib/ipc/messaging/IpcMessagingServer'
+import { CnCEndpoints } from '/daemons/cnc/CnCEndpoints'
+import { Logger } from '/lib/logging/Logger'
 
 export const cncDaemonIdentifier = 'daemon-cnc'
 export const cncDataFile = '/data/cnc.json'
@@ -14,7 +16,7 @@ export async function main(ns: NS): Promise<void> {
 
 	const args = ns.flags([
 		['max-hack-percentage', 0.3],
-		['max-threads', 500]
+		['max-threads', 500],
 	])
 	const maxHackPercentage = args['max-hack-percentage'] as number
 	const maxThreads = args['max-threads'] as number
@@ -52,16 +54,14 @@ export class CnCBroadcasterDaemon {
 	async main(): Promise<void> {
 		await this._broadcastServer.broadcast({
 			maxHackPercentage: this.maxHackPercentage,
-			maxThreads: this.maxThreads
+			maxThreads: this.maxThreads,
 		})
 		// noinspection InfiniteLoopJS
 		while (true) {
 			const handler = await this._messagingServer.listen()
 			switch (handler.request.endpoint) {
 				case CnCEndpoints.get: {
-					this._logger.info()
-						.withIdentifier(handler.request.messageId)
-						.print('Getting bounds')
+					this._logger.info().withIdentifier(handler.request.messageId).print('Getting bounds')
 					await handler.respond({
 						maxHackPercentage: this.maxHackPercentage,
 						maxThreads: this.maxThreads,
@@ -70,7 +70,8 @@ export class CnCBroadcasterDaemon {
 				}
 				case CnCEndpoints.set: {
 					const data = handler.request.messageData as Bounds
-					this._logger.info()
+					this._logger
+						.info()
 						.withIdentifier(handler.request.messageId)
 						.withFormat('Setting bounds to %s')
 						.print(JSON.stringify(data))

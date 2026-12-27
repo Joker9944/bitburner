@@ -1,8 +1,15 @@
-import {NS, Player, Server} from '@ns'
-import {calculateTotalThreads, findBatcherThreadCounts, ResultSetThreads} from '/lib/formulas/findBatcherThreadCounts'
+import type { NS, Player, Server } from '@ns'
+import type { ResultSetThreads } from '/lib/formulas/findBatcherThreadCounts'
+import { calculateTotalThreads, findBatcherThreadCounts } from '/lib/formulas/findBatcherThreadCounts'
 
-export function findBatcherHackingPercentage(ns: NS, targetThreadCount: number, percentageSuggestion: number,
-											 player: Player, target: Server, cores: number): ResultSetHackingPercentage {
+export function findBatcherHackingPercentage(
+	ns: NS,
+	targetThreadCount: number,
+	percentageSuggestion: number,
+	player: Player,
+	target: Server,
+	cores: number,
+): ResultSetHackingPercentage {
 	const searchImprecise = 0.01
 	const searchPrecise = 0.0001
 
@@ -23,21 +30,35 @@ type ResultSetHackingPercentage = {
 	threadResult: ResultSetThreads
 }
 
-function searchHigh(ns: NS, targetThreadCount: number, percentage: number, increase: number,
-					player: Player, target: Server, cores: number): ResultSetHackingPercentage {
+function searchHigh(
+	ns: NS,
+	targetThreadCount: number,
+	percentage: number,
+	increase: number,
+	player: Player,
+	target: Server,
+	cores: number,
+): ResultSetHackingPercentage {
 	const result = findBatcherThreadCounts(ns, percentage, player, target, cores)
 	if (calculateTotalThreads(result.threads) >= targetThreadCount) {
-		return {percentage: percentage, threadResult: result}
+		return { percentage: percentage, threadResult: result }
 	} else {
 		return searchHigh(ns, targetThreadCount, percentage + increase, increase, player, target, cores)
 	}
 }
 
-function searchLow(ns: NS, targetThreadCount: number, percentage: number, decrease: number,
-				   player: Player, target: Server, cores: number): ResultSetHackingPercentage {
+function searchLow(
+	ns: NS,
+	targetThreadCount: number,
+	percentage: number,
+	decrease: number,
+	player: Player,
+	target: Server,
+	cores: number,
+): ResultSetHackingPercentage {
 	const result = findBatcherThreadCounts(ns, percentage, player, target, cores)
 	if (calculateTotalThreads(result.threads) <= targetThreadCount) {
-		return {percentage: percentage, threadResult: result}
+		return { percentage: percentage, threadResult: result }
 	} else {
 		return searchLow(ns, targetThreadCount, percentage - decrease, decrease, player, target, cores)
 	}

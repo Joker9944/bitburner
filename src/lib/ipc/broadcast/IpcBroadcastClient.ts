@@ -1,5 +1,5 @@
-import {NS} from "@ns";
-import {IpcPortClient} from "/lib/ipc/IpcPortClient";
+import type { NS } from '@ns'
+import { IpcPortClient } from '/lib/ipc/IpcPortClient'
 
 export function createBroadcastClient<T>(ns: NS, port: number): IpcBroadcastClient<T> {
 	return new IpcBroadcastClient(new IpcPortClient<T>(ns, 'ALL', port))

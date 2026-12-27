@@ -1,18 +1,22 @@
-import {AutocompleteData, NS} from '@ns'
-import {Logger} from '/lib/logging/Logger'
-import {Toaster} from '/lib/logging/Toaster'
-import {HGWFormulasCalculator} from '/lib/HGWFormulasCalculator'
-import {createRamClient, IpcRamClient} from '/daemons/ram/IpcRamClient'
-import {calculateTotalTickets, ReservationsByKey} from '/daemons/ram/RamMessageType'
-import {execReservations} from '/daemons/ram/execReservations'
-import {createBroadcastClient, IpcBroadcastClient} from '/lib/ipc/broadcast/IpcBroadcastClient'
-import {Bounds} from '/daemons/cnc/Bounds'
-import {runningHackingScripts} from '/lib/runningHackingScripts'
-import {calculateTotalThreads, HGWThreads} from '/lib/formulas/findBatcherThreadCounts'
-import {positionalArgument} from '/lib/positionalArgument';
-import {ArgsSchema} from '/lib/ArgsSchema';
+import type { AutocompleteData, NS } from '@ns'
+import { Logger } from '/lib/logging/Logger'
+import { Toaster } from '/lib/logging/Toaster'
+import { HGWFormulasCalculator } from '/lib/HGWFormulasCalculator'
+import type { IpcRamClient } from '/daemons/ram/IpcRamClient'
+import { createRamClient } from '/daemons/ram/IpcRamClient'
+import type { ReservationsByKey } from '/daemons/ram/RamMessageType'
+import { calculateTotalTickets } from '/daemons/ram/RamMessageType'
+import { execReservations } from '/daemons/ram/execReservations'
+import type { IpcBroadcastClient } from '/lib/ipc/broadcast/IpcBroadcastClient'
+import { createBroadcastClient } from '/lib/ipc/broadcast/IpcBroadcastClient'
+import type { Bounds } from '/daemons/cnc/Bounds'
+import { runningHackingScripts } from '/lib/runningHackingScripts'
+import type { HGWThreads } from '/lib/formulas/findBatcherThreadCounts'
+import { calculateTotalThreads } from '/lib/formulas/findBatcherThreadCounts'
+import { positionalArgument } from '/lib/positionalArgument'
+import type { ArgsSchema } from '/lib/ArgsSchema'
 import * as enums from '/lib/enums'
-import {Formatter} from "/lib/logging/Formatter";
+import { Formatter } from '/lib/logging/Formatter'
 
 const identifierPrefix = 'batcher-'
 const refreshPeriod = 60000
@@ -58,7 +62,7 @@ class Batcher {
 	private _reservations: ReservationsByKey = {}
 	private _reservedThreadsTotal = 0
 	private _hackPercentage = 0
-	private _lastRefresh = (-refreshPeriod) - 1
+	private _lastRefresh = -refreshPeriod - 1
 	private _batch = 1
 
 	constructor(ns: NS, targetServerHostname: string, maxHackPercentage: number, hackPercentageSuggestion: number) {
@@ -68,8 +72,12 @@ class Batcher {
 		this._logger = new Logger(ns)
 		this._toaster = new Toaster(ns)
 
-		this._calculator = new HGWFormulasCalculator(ns, ns.getServer(targetServerHostname),
-			maxHackPercentage, hackPercentageSuggestion)
+		this._calculator = new HGWFormulasCalculator(
+			ns,
+			ns.getServer(targetServerHostname),
+			maxHackPercentage,
+			hackPercentageSuggestion,
+		)
 		this._ramClient = createRamClient(ns, identifierPrefix + targetServerHostname)
 		this._cncClient = createBroadcastClient(ns, enums.PortIndex.cncBroadcasting)
 	}
@@ -82,19 +90,22 @@ class Batcher {
 			const refresh = now > this._lastRefresh + refreshPeriod
 			const batchDuration = this._calculator.determineHWGWait()
 
-			if (refresh) { // Refresh bounds
+			if (refresh) {
+				// Refresh bounds
 				await this.refreshMaxHackPercentage()
 				await this.refreshMaxThreads()
 				this.refreshHackPercentage()
 
-				this._logger.info()
+				this._logger
+					.info()
 					.withFormat('  Max: T %s | H%% %s')
 					.print(this._maxThreads, this._formatter.percentage(this._calculator.maxHackPercentage))
-				this._logger.info()
+				this._logger
+					.info()
 					.withFormat('Stats: %s / sec, %s hack exp / sec')
 					.print(
 						this._formatter.money(this._calculator.calculateMoneyPerSecond(this._hackPercentage)),
-						this._formatter.exp(this._calculator.calculateHackExpPerSecond(this._hackPercentage))
+						this._formatter.exp(this._calculator.calculateHackExpPerSecond(this._hackPercentage)),
 					)
 				this._logger.spacer()
 
@@ -105,9 +116,11 @@ class Batcher {
 			let calculatedThreadsTotal = calculateTotalThreads(calculatedThreadsResults.threads)
 			const calculationReservationMismatch = calculatedThreadsTotal !== this._reservedThreadsTotal
 
-			if (refresh || calculationReservationMismatch) { // Refresh reservations
+			if (refresh || calculationReservationMismatch) {
+				// Refresh reservations
 				if (!refresh && calculationReservationMismatch) {
-					this._logger.warn()
+					this._logger
+						.warn()
 						.withIdentifier(this._batch)
 						.withFormat('Forced to renew reservations C %s ≠ R %s')
 						.print(calculatedThreadsTotal, this._reservedThreadsTotal)
@@ -119,87 +132,133 @@ class Batcher {
 			}
 
 			if (calculatedThreadsResults.totalSecurityIncrease > 100 - this._calculator.targetServer.minDifficulty!) {
-				this._logger.warn()
+				this._logger
+					.warn()
 					.withIdentifier(this._batch)
 					.withFormat('Hitting max security %s / %s')
-					.print(this._formatter.security(calculatedThreadsResults.totalSecurityIncrease),
-						this._formatter.security(100 - this._calculator.targetServer.minDifficulty!)
+					.print(
+						this._formatter.security(calculatedThreadsResults.totalSecurityIncrease),
+						this._formatter.security(100 - this._calculator.targetServer.minDifficulty!),
 					)
 				this._toaster.warn('Hitting max security', this._calculator.targetServer.hostname)
 			}
 
-			const startedThreadsWeaken = execReservations(this._ns, this._reservations.weaken, enums.LaunchpadScripts.weaken,
-				this._calculator.targetServer.hostname)
-			const startedThreadsGrow = execReservations(this._ns, this._reservations.grow, enums.LaunchpadScripts.grow,
-				this._calculator.targetServer.hostname)
-			const startedThreadsHack = execReservations(this._ns, this._reservations.hack, enums.LaunchpadScripts.hack,
-				this._calculator.targetServer.hostname)
+			const startedThreadsWeaken = execReservations(
+				this._ns,
+				this._reservations.weaken,
+				enums.LaunchpadScripts.weaken,
+				this._calculator.targetServer.hostname,
+			)
+			const startedThreadsGrow = execReservations(
+				this._ns,
+				this._reservations.grow,
+				enums.LaunchpadScripts.grow,
+				this._calculator.targetServer.hostname,
+			)
+			const startedThreadsHack = execReservations(
+				this._ns,
+				this._reservations.hack,
+				enums.LaunchpadScripts.hack,
+				this._calculator.targetServer.hostname,
+			)
 			const startedThreadsTotal = startedThreadsWeaken + startedThreadsGrow + startedThreadsHack
 
 			if (startedThreadsTotal !== calculatedThreadsTotal) {
-				this._logger.error()
+				this._logger
+					.error()
 					.withIdentifier(this._batch)
 					.withFormat('Started threads do not match calculated total threads %s ≠ %s')
 					.print(startedThreadsTotal, calculatedThreadsTotal)
-				this._logger.error()
+				this._logger
+					.error()
 					.withIdentifier(this._batch)
 					.withFormat('H S %s C %s R %s | G S %s C %s R %s | W S %s C %s R %s')
-					.print(startedThreadsHack, calculatedThreadsResults.threads.hackThreadCount, calculateTotalTickets(this._reservations.hack),
-						startedThreadsGrow, calculatedThreadsResults.threads.growThreadCount, calculateTotalTickets(this._reservations.grow),
-						startedThreadsWeaken, calculatedThreadsResults.threads.weakenThreadCount, calculateTotalTickets(this._reservations.weaken))
+					.print(
+						startedThreadsHack,
+						calculatedThreadsResults.threads.hackThreadCount,
+						calculateTotalTickets(this._reservations.hack),
+						startedThreadsGrow,
+						calculatedThreadsResults.threads.growThreadCount,
+						calculateTotalTickets(this._reservations.grow),
+						startedThreadsWeaken,
+						calculatedThreadsResults.threads.weakenThreadCount,
+						calculateTotalTickets(this._reservations.weaken),
+					)
 				this._toaster.error('Started thread mismatch', this._calculator.targetServer.hostname)
 			}
 
 			if (startedThreadsTotal !== this._reservedThreadsTotal) {
-				this._logger.error()
+				this._logger
+					.error()
 					.withIdentifier(this._batch)
 					.withFormat('Started threads do not match reserved threads %s ≠ %s')
 					.print(startedThreadsTotal, this._reservedThreadsTotal)
 				this._toaster.error('Reservation mismatch', this._calculator.targetServer.hostname)
 			}
 
-			this._logger.info()
+			this._logger
+				.info()
 				.withIdentifier(this._batch)
 				.withFormat('Calc: H %s | G %s | W %s | T %s | H%% %s')
-				.print(calculatedThreadsResults.threads.hackThreadCount, calculatedThreadsResults.threads.growThreadCount, calculatedThreadsResults.threads.weakenThreadCount,
-					calculatedThreadsTotal, this._formatter.percentage(this._hackPercentage))
-			this._logger.info()
+				.print(
+					calculatedThreadsResults.threads.hackThreadCount,
+					calculatedThreadsResults.threads.growThreadCount,
+					calculatedThreadsResults.threads.weakenThreadCount,
+					calculatedThreadsTotal,
+					this._formatter.percentage(this._hackPercentage),
+				)
+			this._logger
+				.info()
 				.withIdentifier(this._batch)
 				.withFormat(' Acc: H %s | G %s | W %s | T %s | R %s')
-				.print(startedThreadsHack, startedThreadsGrow, startedThreadsWeaken, startedThreadsTotal, this._reservedThreadsTotal)
-			this._logger.info()
+				.print(
+					startedThreadsHack,
+					startedThreadsGrow,
+					startedThreadsWeaken,
+					startedThreadsTotal,
+					this._reservedThreadsTotal,
+				)
+			this._logger
+				.info()
 				.withIdentifier(this._batch)
 				.withFormat('Duration %s')
-				.print(this._ns.tFormat(batchDuration, true))
+				.print(this._ns.format.time(batchDuration, true))
 			await this._ns.sleep(batchDuration)
 
 			this._calculator.update()
 
-			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 			if (this._calculator.targetServer.moneyAvailable! < this._calculator.targetServer.moneyMax! * 0.5) {
-				this._logger.warn()
+				this._logger
+					.warn()
 					.withIdentifier(this._batch)
 					.withFormat('Encountering heavy money drift %s < %s')
-					.print(this._formatter.money(this._calculator.targetServer.moneyAvailable!),
-						this._formatter.money(this._calculator.targetServer.moneyMax!))
+					.print(
+						this._formatter.money(this._calculator.targetServer.moneyAvailable!),
+						this._formatter.money(this._calculator.targetServer.moneyMax!),
+					)
 				this._toaster.warn('Encountering heavy money drift', this._calculator.targetServer.hostname)
-				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 			} else if (this._calculator.targetServer.moneyAvailable! < this._calculator.targetServer.moneyMax! * 0.99) {
-				this._logger.warn()
+				this._logger
+					.warn()
 					.withIdentifier(this._batch)
 					.withFormat('Encountering money drift %s < %s')
-					.print(this._formatter.money(this._calculator.targetServer.moneyAvailable!),
-						this._formatter.money(this._calculator.targetServer.moneyMax!))
+					.print(
+						this._formatter.money(this._calculator.targetServer.moneyAvailable!),
+						this._formatter.money(this._calculator.targetServer.moneyMax!),
+					)
 			}
 
 			// Check if server has been weakened to the server minimum difficulty or not
 			if (this._calculator.targetServer.hackDifficulty! > this._calculator.targetServer.minDifficulty!) {
-				this._ns.print(this._calculator.targetServer.hackDifficulty!, " ", this._calculator.targetServer.minDifficulty!)
-				this._logger.warn()
+				this._ns.print(this._calculator.targetServer.hackDifficulty!, ' ', this._calculator.targetServer.minDifficulty!)
+				this._logger
+					.warn()
 					.withIdentifier(this._batch)
 					.withFormat('Encountering security drift %s > %s')
-					.print(this._formatter.security(this._calculator.targetServer.hackDifficulty!),
-						this._formatter.security(this._calculator.targetServer.minDifficulty!))
+					.print(
+						this._formatter.security(this._calculator.targetServer.hackDifficulty!),
+						this._formatter.security(this._calculator.targetServer.minDifficulty!),
+					)
 				this._toaster.warn('Encountering security drift', this._calculator.targetServer.hostname)
 			}
 
@@ -229,37 +288,41 @@ class Batcher {
 
 	async reserveThreads(batchDuration: number, calculatedThreads: HGWThreads): Promise<void> {
 		const reservationTime = batchDuration > refreshPeriod ? batchDuration : refreshPeriod + batchDuration // TODO improve less than calculation
-		this._reservations = await this._ramClient.reserveThreads({
-			name: 'weaken',
-			tickets: calculatedThreads.weakenThreadCount,
-			allocationSize: enums.ScriptCost.weaken,
-			duration: reservationTime,
-			affinity: {
-				hostnames: ['home'],
-				anti: false,
-				hard: this._calculator.homeServer.cpuCores > 1
-			}
-		}, {
-			name: 'grow',
-			tickets: calculatedThreads.growThreadCount,
-			allocationSize: enums.ScriptCost.grow,
-			duration: reservationTime,
-			affinity: {
-				hostnames: ['home'],
-				anti: false,
-				hard: this._calculator.homeServer.cpuCores > 1
-			}
-		}, {
-			name: 'hack',
-			tickets: calculatedThreads.hackThreadCount,
-			allocationSize: enums.ScriptCost.hack,
-			duration: reservationTime,
-			affinity: {
-				hostnames: ['home'],
-				anti: true,
-				hard: false
-			}
-		})
+		this._reservations = await this._ramClient.reserveThreads(
+			{
+				name: 'weaken',
+				tickets: calculatedThreads.weakenThreadCount,
+				allocationSize: enums.ScriptCost.weaken,
+				duration: reservationTime,
+				affinity: {
+					hostnames: ['home'],
+					anti: false,
+					hard: this._calculator.homeServer.cpuCores > 1,
+				},
+			},
+			{
+				name: 'grow',
+				tickets: calculatedThreads.growThreadCount,
+				allocationSize: enums.ScriptCost.grow,
+				duration: reservationTime,
+				affinity: {
+					hostnames: ['home'],
+					anti: false,
+					hard: this._calculator.homeServer.cpuCores > 1,
+				},
+			},
+			{
+				name: 'hack',
+				tickets: calculatedThreads.hackThreadCount,
+				allocationSize: enums.ScriptCost.hack,
+				duration: reservationTime,
+				affinity: {
+					hostnames: ['home'],
+					anti: true,
+					hard: false,
+				},
+			},
+		)
 		this._reservedThreadsTotal = calculateTotalTickets(Object.values(this._reservations).flat())
 	}
 }

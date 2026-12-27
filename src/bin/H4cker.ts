@@ -1,8 +1,8 @@
-import {AutocompleteData, NS} from '@ns'
-import {Logger} from '/lib/logging/Logger'
+import type { AutocompleteData, NS } from '@ns'
+import { Logger } from '/lib/logging/Logger'
 import * as fluffer from '/bin/Fluffer'
 import * as batcher from '/bin/Batcher'
-import {positionalArgument} from '/lib/positionalArgument'
+import { positionalArgument } from '/lib/positionalArgument'
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function autocomplete(data: AutocompleteData, args: string[]): unknown {
@@ -20,21 +20,11 @@ export async function main(ns: NS): Promise<void> {
 	const args = ns.flags([])
 	const targetServer = ns.getServer(positionalArgument(args, 0, 'n00dles') as string)
 	if (targetServer.hackDifficulty! > targetServer.minDifficulty! || targetServer.moneyAvailable! < targetServer.moneyMax!) {
-		logger.info()
-			.withIdentifier(targetServer.hostname)
-			.print('Fluffing')
-		logger.info()
-			.terminal()
-			.withIdentifier(targetServer.hostname)
-			.print('Fluffing')
+		logger.info().withIdentifier(targetServer.hostname).print('Fluffing')
+		logger.info().terminal().withIdentifier(targetServer.hostname).print('Fluffing')
 		await fluffer.main(ns)
 	}
-	logger.info()
-		.withIdentifier(targetServer.hostname)
-		.print('Batching')
-	logger.info()
-		.terminal()
-		.withIdentifier(targetServer.hostname)
-		.print('Batching')
+	logger.info().withIdentifier(targetServer.hostname).print('Batching')
+	logger.info().terminal().withIdentifier(targetServer.hostname).print('Batching')
 	await batcher.main(ns)
 }

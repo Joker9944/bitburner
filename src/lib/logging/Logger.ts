@@ -1,5 +1,5 @@
-import {NS} from '@ns'
-import {Severity} from 'lib/logging/Severity'
+import type { NS } from '@ns'
+import { Severity } from 'lib/logging/Severity'
 
 export class Logger {
 	private readonly _ns: NS
@@ -29,7 +29,7 @@ export class Logger {
 	}
 
 	spacer(): void {
-		new LogEntry(this._ns).print("----------")
+		new LogEntry(this._ns).print('----------')
 	}
 }
 
@@ -122,4 +122,4 @@ export enum LogType {
 	log,
 }
 
-export const {terminal, log} = LogType
+export const { terminal, log } = LogType

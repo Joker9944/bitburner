@@ -68,7 +68,10 @@
           hooks = {
             # Files
             trim-trailing-whitespace.enable = true;
-            end-of-file-fixer.enable = true;
+            end-of-file-fixer = {
+              enable = true;
+              excludes = [ "^NetscriptDefinitions\\.d\\.ts$" ];
+            };
             fix-byte-order-marker.enable = true;
             mixed-line-endings = {
               enable = true;

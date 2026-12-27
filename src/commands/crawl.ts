@@ -1,13 +1,14 @@
-import {AutocompleteData, NS, Server} from '@ns'
-import {getNetTree, NetNode} from '/lib/NetNode'
-import {Formatter} from "/lib/logging/Formatter";
-import {Logger} from "/lib/logging/Logger"
-import {HGWFormulasCalculator} from '/lib/HGWFormulasCalculator'
-import {calculateServerValue} from '/lib/calculateServerValue'
-import {mockMaxServer} from '/lib/mockServer'
-import {ArgsSchema} from '/lib/ArgsSchema'
+import type { AutocompleteData, NS, Server } from '@ns'
+import type { NetNode } from '/lib/NetNode'
+import { getNetTree } from '/lib/NetNode'
+import { Formatter } from '/lib/logging/Formatter'
+import { Logger } from '/lib/logging/Logger'
+import { HGWFormulasCalculator } from '/lib/HGWFormulasCalculator'
+import { calculateServerValue } from '/lib/calculateServerValue'
+import { mockMaxServer } from '/lib/mockServer'
+import type { ArgsSchema } from '/lib/ArgsSchema'
 import * as enums from '/lib/enums'
-import {positionalArgument} from '/lib/positionalArgument'
+import { positionalArgument } from '/lib/positionalArgument'
 
 const headers = {
 	rooted: '>',
@@ -25,7 +26,7 @@ const argsSchema = [
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function autocomplete(data: AutocompleteData, args: string[]): unknown {
 	data.flags(argsSchema)
-	return [...data.servers];
+	return [...data.servers]
 }
 
 export async function main(ns: NS): Promise<void> {
@@ -38,12 +39,8 @@ export async function main(ns: NS): Promise<void> {
 	const logger = new Logger(ns)
 	const printer = new NetNodePrinter(ns, formatter, logger)
 
-	logger.logEntry()
-		.terminal()
-		.print('~~~~~~~~~~ Beginning crawl ~~~~~~~~~~')
-	logger.logEntry()
-		.terminal()
-		.print(' ')
+	logger.logEntry().terminal().print('~~~~~~~~~~ Beginning crawl ~~~~~~~~~~')
+	logger.logEntry().terminal().print(' ')
 	if (watch) {
 		const netTree = getNetTree(ns, origin, maxDepth)
 		// noinspection InfiniteLoopJS
@@ -83,77 +80,83 @@ class NetNodePrinter {
 	printNetNode(node: NetNode): void {
 		const server = this._ns.getServer(node.hostname)
 		// Server header
-		this._logger.logEntry()
+		this._logger
+			.logEntry()
 			.terminal()
 			.withFormat('%s%s %s')
 			.print(indent(node.depth), header(this.hackingLevel, this.ownedPortBreakersCount, server), server.hostname)
 		// Backdoor hint
 		if (server.hasAdminRights && !server.purchasedByPlayer && !server.backdoorInstalled) {
-			this._logger.logEntry()
-				.terminal()
-				.withFormat('%s--%s')
-				.print(indent(node.depth), 'Backdoor can be installed')
+			this._logger.logEntry().terminal().withFormat('%s--%s').print(indent(node.depth), 'Backdoor can be installed')
 		}
 		// Backdoor requirements
 		if (!server.hasAdminRights) {
-			this._logger.logEntry()
+			this._logger
+				.logEntry()
 				.terminal()
 				.withFormat('%s--Hacking: %s/%s | Ports: %s/%s')
-				.print(indent(node.depth),
-					this.hackingLevel, server.requiredHackingSkill,
-					this.ownedPortBreakersCount, server.numOpenPortsRequired)
+				.print(
+					indent(node.depth),
+					this.hackingLevel,
+					server.requiredHackingSkill,
+					this.ownedPortBreakersCount,
+					server.numOpenPortsRequired,
+				)
 		}
 		// Hacking specs
-		const format: string[] = [];
-		const data: unknown[] = [];
+		const format: string[] = []
+		const data: unknown[] = []
 		if (server.hackDifficulty !== undefined && server.minDifficulty !== undefined) {
-			format.push("Security: %s/%s")
+			format.push('Security: %s/%s')
 			data.push(this._formatter.security(server.hackDifficulty - server.minDifficulty))
 			data.push(this._formatter.security(100 - server.minDifficulty))
 		}
 		if (server.moneyAvailable !== undefined && server.moneyMax !== undefined) {
-			format.push("Money: %s/%s")
+			format.push('Money: %s/%s')
 			data.push(this._formatter.money(server.moneyAvailable), this._formatter.money(server.moneyMax))
 		}
 		if (server.serverGrowth !== undefined) {
-			format.push("Growth rate: %s")
+			format.push('Growth rate: %s')
 			data.push(server.serverGrowth)
 		}
 		if (format.length > 0) {
-			this._logger.logEntry()
+			this._logger
+				.logEntry()
 				.terminal()
-				.withFormat('%s--' + format.join(" | "))
+				.withFormat('%s--' + format.join(' | '))
 				.print(indent(node.depth), ...data)
 		}
 		// Hacking hints
 		if (server.moneyMax !== 0 && server.hasAdminRights) {
 			// TODO get values from CnC Daemon
 			const calculator = new HGWFormulasCalculator(this._ns, mockMaxServer(server), 0.3, 0.1)
-			this._logger.logEntry()
+			this._logger
+				.logEntry()
 				.terminal()
 				.withFormat('%s--%s / sec | %s hack exp / sec | %s thread usage | Value: %s')
-				.print(indent(node.depth),
+				.print(
+					indent(node.depth),
 					this._formatter.money(calculator.calculateMoneyPerSecond()),
 					this._formatter.exp(calculator.calculateHackExpPerSecond()),
 					calculator.calculateTotalThreads(),
-					this._formatter.serverValue(calculateServerValue(calculator))
+					this._formatter.serverValue(calculateServerValue(calculator)),
 				)
 		}
 		// Server specs
 		if (server.maxRam !== 0) {
-			this._logger.logEntry()
+			this._logger
+				.logEntry()
 				.terminal()
 				.withFormat('%s--Cores: %s | RAM: %s/%s (%s)')
-				.print(indent(node.depth),
+				.print(
+					indent(node.depth),
 					server.cpuCores,
 					this._formatter.ram(server.ramUsed),
 					this._formatter.ram(server.maxRam),
-					this._formatter.percentage(server.ramUsed / server.maxRam)
+					this._formatter.percentage(server.ramUsed / server.maxRam),
 				)
 		}
-		this._logger.logEntry()
-			.terminal()
-			.print(' ')
+		this._logger.logEntry().terminal().print(' ')
 	}
 }
 
@@ -168,7 +171,12 @@ function indent(depth: number) {
 function header(hackingLevel: number, ownedPortBreakers: number, server: Server): string {
 	if (server.hasAdminRights) {
 		return headers.rooted
-	} else if (server.requiredHackingSkill !== undefined && hackingLevel >= server.requiredHackingSkill && server.numOpenPortsRequired !== undefined && ownedPortBreakers >= server.numOpenPortsRequired) {
+	} else if (
+		server.requiredHackingSkill !== undefined &&
+		hackingLevel >= server.requiredHackingSkill &&
+		server.numOpenPortsRequired !== undefined &&
+		ownedPortBreakers >= server.numOpenPortsRequired
+	) {
 		return headers.available
 	} else {
 		return headers.unavailable

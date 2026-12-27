@@ -1,6 +1,7 @@
-import {NS, Player, Server} from '@ns'
-import {findBatcherHackingPercentage} from '/lib/formulas/findBatcherHackingPercentage'
-import {calculateTotalThreads, findBatcherThreadCounts, ResultSetThreads} from '/lib/formulas/findBatcherThreadCounts'
+import type { NS, Player, Server } from '@ns'
+import { findBatcherHackingPercentage } from '/lib/formulas/findBatcherHackingPercentage'
+import type { ResultSetThreads } from '/lib/formulas/findBatcherThreadCounts'
+import { calculateTotalThreads, findBatcherThreadCounts } from '/lib/formulas/findBatcherThreadCounts'
 
 export class HGWFormulasCalculator {
 	private readonly _ns: NS
@@ -20,8 +21,7 @@ export class HGWFormulasCalculator {
 	private _maxHackExpGain?: number
 	private _hgwWait?: number
 
-	constructor(ns: NS, targetServer: Server,
-				maxHackPercentage: number, hackPercentageSuggestion: number) {
+	constructor(ns: NS, targetServer: Server, maxHackPercentage: number, hackPercentageSuggestion: number) {
 		this._ns = ns
 
 		this._hackPercentageSuggestion = hackPercentageSuggestion
@@ -29,7 +29,7 @@ export class HGWFormulasCalculator {
 		this._maxHackPercentage = maxHackPercentage
 
 		this._player = ns.getPlayer()
-		this._homeServer = ns.getServer("home")
+		this._homeServer = ns.getServer('home')
 		this._targetServer = targetServer
 	}
 
@@ -39,8 +39,9 @@ export class HGWFormulasCalculator {
 		if (targetThreadCount === undefined) {
 			return this._maxHackPercentage
 		}
-		const cachedResult = Array.from(this._resultCache.entries())
-			.find(entry => calculateTotalThreads(entry[1].threads) === targetThreadCount)
+		const cachedResult = Array.from(this._resultCache.entries()).find(
+			(entry) => calculateTotalThreads(entry[1].threads) === targetThreadCount,
+		)
 		if (cachedResult !== undefined) {
 			return cachedResult[0]
 		}
@@ -53,7 +54,7 @@ export class HGWFormulasCalculator {
 			percentageSuggestion,
 			this._player,
 			this._targetServer,
-			this._homeServer.cpuCores
+			this._homeServer.cpuCores,
 		)
 		this._resultCache.set(result.percentage, result.threadResult)
 		if (result.percentage > this._maxHackPercentage) {
@@ -79,7 +80,7 @@ export class HGWFormulasCalculator {
 			hackPercentage,
 			this._player,
 			this._targetServer,
-			this._homeServer.cpuCores
+			this._homeServer.cpuCores,
 		)
 		this._hackPercentageSuggestion = hackPercentage
 		this._resultCache.set(hackPercentage, result)
@@ -130,10 +131,12 @@ export class HGWFormulasCalculator {
 
 	determineHWGWait(): number {
 		if (this._hgwWait === undefined) {
-			this._hgwWait = Math.max(this._ns.formulas.hacking.hackTime(this._targetServer, this._player),
-				this._ns.formulas.hacking.growTime(this._targetServer, this._player),
-				this._ns.formulas.hacking.weakenTime(this._targetServer, this._player)
-			) + 200
+			this._hgwWait =
+				Math.max(
+					this._ns.formulas.hacking.hackTime(this._targetServer, this._player),
+					this._ns.formulas.hacking.growTime(this._targetServer, this._player),
+					this._ns.formulas.hacking.weakenTime(this._targetServer, this._player),
+				) + 200
 		}
 		return this._hgwWait
 	}
@@ -167,7 +170,7 @@ export class HGWFormulasCalculator {
 
 	update(): void {
 		this._player = this._ns.getPlayer()
-		this._homeServer = this._ns.getServer("home")
+		this._homeServer = this._ns.getServer('home')
 		this._targetServer = this._ns.getServer(this._targetServer.hostname)
 		this._clear()
 	}

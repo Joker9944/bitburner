@@ -1,19 +1,18 @@
-import {NS} from '@ns'
-import {getNetNodes} from 'lib/NetNode'
-import {Formatter} from "/lib/logging/Formatter";
-import {Logger} from "/lib/logging/Logger";
+import type { NS } from '@ns'
+import { getNetNodes } from 'lib/NetNode'
+import { Formatter } from '/lib/logging/Formatter'
+import { Logger } from '/lib/logging/Logger'
 
 export async function main(ns: NS): Promise<void> {
-
 	const formatter = new Formatter(ns)
 	const logger = new Logger(ns)
 
 	let ramTotal = 0
 	let ramUsed = 0
 	getNetNodes(ns)
-		.map(node => ns.getServer(node.hostname))
-		.filter(server => server.hasAdminRights)
-		.forEach(server => {
+		.map((node) => ns.getServer(node.hostname))
+		.filter((server) => server.hasAdminRights)
+		.forEach((server) => {
 			ramTotal += server.maxRam
 			ramUsed += server.ramUsed
 		})
@@ -24,16 +23,19 @@ export async function main(ns: NS): Promise<void> {
 
 	const padding = Math.max(ramTotalFormated.length, ramUsedFormated.length, ramAvailableFormated.length)
 
-	logger.logEntry()
+	logger
+		.logEntry()
 		.terminal()
-		.withFormat("Total:".padEnd(11 + padding - ramTotalFormated.length, ' ') + "%s")
+		.withFormat('Total:'.padEnd(11 + padding - ramTotalFormated.length, ' ') + '%s')
 		.print(ramTotalFormated)
-	logger.logEntry()
+	logger
+		.logEntry()
 		.terminal()
-		.withFormat("Used:".padEnd(11 + padding - ramUsedFormated.length, ' ') + "%s (%s)")
+		.withFormat('Used:'.padEnd(11 + padding - ramUsedFormated.length, ' ') + '%s (%s)')
 		.print(ramUsedFormated, formatter.percentage(ramUsed / ramTotal))
-	logger.logEntry()
+	logger
+		.logEntry()
 		.terminal()
-		.withFormat("Available:".padEnd(11 + padding - ramAvailableFormated.length, ' ') + "%s")
+		.withFormat('Available:'.padEnd(11 + padding - ramAvailableFormated.length, ' ') + '%s')
 		.print(ramAvailableFormated)
 }

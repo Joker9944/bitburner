@@ -1,7 +1,8 @@
-import {NS, Server} from '@ns'
-import {Logger} from 'lib/logging/Logger'
-import {Toaster} from 'lib/logging/Toaster'
-import {getNetNodes, NetNode} from 'lib/NetNode'
+import type { NS, Server } from '@ns'
+import { Logger } from 'lib/logging/Logger'
+import { Toaster } from 'lib/logging/Toaster'
+import type { NetNode } from 'lib/NetNode'
+import { getNetNodes } from 'lib/NetNode'
 import * as enums from 'lib/enums'
 
 const portBreakerFiles = Object.values(enums.PortBreakerFiles)
@@ -35,13 +36,9 @@ export class R00terDaemon {
 
 		this.net = getNetNodes(ns, this.execServerHostname)
 		this.rootedServersCount = this.net
-			.map(node => ns.getServer(node.hostname))
-			.filter(server => server.hasAdminRights)
-			.length
-		this.logger
-			.info()
-			.withFormat('%s server(s) already rooted')
-			.print(this.rootedServersCount)
+			.map((node) => ns.getServer(node.hostname))
+			.filter((server) => server.hasAdminRights).length
+		this.logger.info().withFormat('%s server(s) already rooted').print(this.rootedServersCount)
 	}
 
 	async main(): Promise<void> {
@@ -50,17 +47,17 @@ export class R00terDaemon {
 			const ownedPortBreakersCount = this.countPortBreakerFiles()
 
 			const hackingSkillsMet = this.net
-				.map(node => this.ns.getServer(node.hostname))
-				.filter(server => !server.hasAdminRights)
-				.filter(server => server.requiredHackingSkill !== undefined)
-				.filter(server => hackingLevel >= server.requiredHackingSkill!)
-			const hackableServers = hackingSkillsMet
-				.filter(server => ownedPortBreakersCount >= server.numOpenPortsRequired!)
+				.map((node) => this.ns.getServer(node.hostname))
+				.filter((server) => !server.hasAdminRights)
+				.filter((server) => server.requiredHackingSkill !== undefined)
+				.filter((server) => hackingLevel >= server.requiredHackingSkill!)
+			const hackableServers = hackingSkillsMet.filter((server) => ownedPortBreakersCount >= server.numOpenPortsRequired!)
 
 			const missingPortBreakerServersCount = hackingSkillsMet.length - hackableServers.length
 			if (missingPortBreakerServersCount > 0 && missingPortBreakerServersCount !== this.portBreakerWarningCount) {
 				this.portBreakerWarningCount = missingPortBreakerServersCount
-				this.logger.warn()
+				this.logger
+					.warn()
 					.withFormat('Could root %s server(s) with more port breakers')
 					.print(missingPortBreakerServersCount)
 			}
@@ -103,9 +100,7 @@ export class R00terDaemon {
 		this.ns.nuke(server.hostname)
 		this.rootedServersCount++
 
-		this.logger.info()
-			.withIdentifier(server.hostname)
-			.print('Rooted')
+		this.logger.info().withIdentifier(server.hostname).print('Rooted')
 		this.toaster.info('Rooted', server.hostname)
 	}
 

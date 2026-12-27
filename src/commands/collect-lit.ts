@@ -1,4 +1,4 @@
-import { NS } from '@ns'
+import type { NS } from '@ns'
 import { getNetNodes } from '/lib/NetNode'
 
 export async function main(ns: NS): Promise<void> {

@@ -1,4 +1,4 @@
-import {NS, SkillsFormulas} from '@ns'
+import type { NS, SkillsFormulas } from '@ns'
 
 export function findExpCost(ns: NS, targetSkillLevel: number): number {
 	const hackingExpMultiplier = ns.getPlayer().mults.hacking_exp * ns.getBitNodeMultipliers().HackExpGain
@@ -13,7 +13,13 @@ export function findExpCost(ns: NS, targetSkillLevel: number): number {
 	return binarySearch(formulas, hackingSkillMultiplier, targetSkillLevel, 0, exp)
 }
 
-function binarySearch(formulas: SkillsFormulas, hackingSkillMultiplier: number, targetSkillLevel: number, low: number, high: number): number {
+function binarySearch(
+	formulas: SkillsFormulas,
+	hackingSkillMultiplier: number,
+	targetSkillLevel: number,
+	low: number,
+	high: number,
+): number {
 	if (low > high) {
 		throw new Error('low is bigger then high')
 	}

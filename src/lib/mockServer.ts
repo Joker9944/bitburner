@@ -1,8 +1,7 @@
-import {Server} from "@ns";
-
+import type { Server } from '@ns'
 
 export function mockServer(original: Server): Server {
-	return {...original}
+	return { ...original }
 }
 
 export function mockMaxServer(original: Server): Server {

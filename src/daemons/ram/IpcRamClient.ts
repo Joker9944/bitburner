@@ -1,12 +1,19 @@
-import {NS} from '@ns'
-import {ramManagerIdentifier} from '/daemons/ram/RamManagerDaemon';
-import {duplex, IpcMessagingClient} from '/lib/ipc/messaging/IpcMessagingClient';
-import {Allotments, RamMessageType, ReservationRequest, ReservationsByKey} from '/daemons/ram/RamMessageType';
-import {RamManagerEndpoints} from '/daemons/ram/RamManagerEndpoints';
-import * as enums from '/lib/enums';
+import type { NS } from '@ns'
+import { ramManagerIdentifier } from '/daemons/ram/RamManagerDaemon'
+import type { IpcMessagingClient } from '/lib/ipc/messaging/IpcMessagingClient'
+import { duplex } from '/lib/ipc/messaging/IpcMessagingClient'
+import type { Allotments, RamMessageType, ReservationRequest, ReservationsByKey } from '/daemons/ram/RamMessageType'
+import { RamManagerEndpoints } from '/daemons/ram/RamManagerEndpoints'
+import * as enums from '/lib/enums'
 
 export function createRamClient(ns: NS, identifier: string): IpcRamClient {
-	const client = duplex<RamMessageType>(ns, ramManagerIdentifier, identifier, enums.PortIndex.ramMessagingServerIn, enums.PortIndex.ramMessagingClientIn)
+	const client = duplex<RamMessageType>(
+		ns,
+		ramManagerIdentifier,
+		identifier,
+		enums.PortIndex.ramMessagingServerIn,
+		enums.PortIndex.ramMessagingClientIn,
+	)
 	return new IpcRamClient(client)
 }
 

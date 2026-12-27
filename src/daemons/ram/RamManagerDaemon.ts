@@ -1,9 +1,10 @@
-import {NS, ProcessInfo} from '@ns'
-import {Logger} from '/lib/logging/Logger'
-import {duplex, IpcMessagingServer, RequestHandler} from "/lib/ipc/messaging/IpcMessagingServer";
-import {Allotments, RamMessageType, Reservation, ReservationRequest, ReservationsByKey} from "/daemons/ram/RamMessageType";
-import {RamManagerEndpoints} from "/daemons/ram/RamManagerEndpoints";
-import {getNetNodes} from '/lib/NetNode'
+import type { NS, ProcessInfo } from '@ns'
+import { Logger } from '/lib/logging/Logger'
+import type { IpcMessagingServer, RequestHandler } from '/lib/ipc/messaging/IpcMessagingServer'
+import { duplex } from '/lib/ipc/messaging/IpcMessagingServer'
+import type { Allotments, RamMessageType, Reservation, ReservationRequest, ReservationsByKey } from '/daemons/ram/RamMessageType'
+import { RamManagerEndpoints } from '/daemons/ram/RamManagerEndpoints'
+import { getNetNodes } from '/lib/NetNode'
 import * as enums from '/lib/enums'
 
 export const ramManagerIdentifier = 'daemon-ram-manager'
@@ -29,7 +30,12 @@ class RamManagerDaemon {
 		this._ns = ns
 
 		this._logger = new Logger(ns)
-		this._server = duplex(ns, ramManagerIdentifier, enums.PortIndex.ramMessagingClientIn, enums.PortIndex.ramMessagingServerIn)
+		this._server = duplex(
+			ns,
+			ramManagerIdentifier,
+			enums.PortIndex.ramMessagingClientIn,
+			enums.PortIndex.ramMessagingServerIn,
+		)
 
 		this._reservationTable.home = []
 		this._reservationTable.home.push({
@@ -57,23 +63,19 @@ class RamManagerDaemon {
 			case RamManagerEndpoints.requestReservation: {
 				const data = handler.request.messageData
 				if (data === undefined) {
-					this._logger.error()
-						.withIdentifier(handler.request.messageId)
-						.print('Ram reservation request without data')
+					this._logger.error().withIdentifier(handler.request.messageId).print('Ram reservation request without data')
 				}
 				this.releaseReservations(handler.request.requester)
-				this._logger.info()
-					.withIdentifier(handler.request.messageId)
-					.print('Reserving ram')
+				this._logger.info().withIdentifier(handler.request.messageId).print('Reserving ram')
 				const reservationRequests = data as ReservationRequest[]
 				const reservations = {} as ReservationsByKey
-				reservationRequests.forEach(request => {
+				reservationRequests.forEach((request) => {
 					const allotments = this.calculateRamAllocations(request)
 					const allotmentEntries = Object.entries(allotments)
 					if (allotmentEntries.length > 0) {
 						reservations[request.name] = []
 					}
-					allotmentEntries.forEach(entry => {
+					allotmentEntries.forEach((entry) => {
 						const reservation = this.createReservation(handler.request.requester, entry[0], entry[1], request)
 						reservations[request.name].push(reservation)
 					})
@@ -81,45 +83,36 @@ class RamManagerDaemon {
 				if (Object.entries(reservations).length > 0) {
 					await handler.respond(reservations)
 				} else {
-					this._logger.warn()
-						.withIdentifier(handler.request.messageId)
-						.print('Rejecting reservation')
+					this._logger.warn().withIdentifier(handler.request.messageId).print('Rejecting reservation')
 					await handler.respond({})
 				}
 				break
 			}
 			case RamManagerEndpoints.releaseReservation: {
-				this._logger.info()
-					.withIdentifier(handler.request.messageId)
-					.print('Releasing all reservations')
+				this._logger.info().withIdentifier(handler.request.messageId).print('Releasing all reservations')
 				this.releaseReservations(handler.request.requester)
 				await handler.respond('OK')
 				break
 			}
 			case RamManagerEndpoints.lookupReservations: {
-				this._logger.info()
-					.withIdentifier(handler.request.messageId)
-					.print('Looking up reservations')
+				this._logger.info().withIdentifier(handler.request.messageId).print('Looking up reservations')
 				await handler.respond(this._reservationTable)
 				break
 			}
 			case RamManagerEndpoints.lookupFreeRamByAllotments: {
 				const data = handler.request.messageData
 				if (data === undefined) {
-					this._logger.error()
-						.withIdentifier(handler.request.messageId)
-						.print('Lookup request without data')
+					this._logger.error().withIdentifier(handler.request.messageId).print('Lookup request without data')
 				}
-				this._logger.info()
-					.withIdentifier(handler.request.messageId)
-					.print('Looking up free ram by allocation')
+				this._logger.info().withIdentifier(handler.request.messageId).print('Looking up free ram by allocation')
 				const allocationSize = data as number
 				const ramAllocation = this.calculateTotalUnreservedRam(allocationSize, handler.request.requester)
 				await handler.respond(ramAllocation)
 				break
 			}
 			default: {
-				this._logger.error()
+				this._logger
+					.error()
 					.withIdentifier(handler.request.messageId)
 					.withFormat('Manager does not handle %s endpoints')
 					.print(handler.request.endpoint)
@@ -131,42 +124,49 @@ class RamManagerDaemon {
 
 	updateRamTable(): void {
 		getNetNodes(this._ns)
-			.map(node => this._ns.getServer(node.hostname))
-			.filter(server => server.hasAdminRights)
-			.forEach(server => this._ramTable[server.hostname] = server.maxRam * 1000)
+			.map((node) => this._ns.getServer(node.hostname))
+			.filter((server) => server.hasAdminRights)
+			.forEach((server) => (this._ramTable[server.hostname] = server.maxRam * 1000))
 	}
 
 	updateContinuousReservations(): void {
 		this.releaseReservations(continuousReservationsOwner)
 		const processesByHost = Object.keys(this._ramTable).map((hostname) => {
-			const processes = this._ns.ps(hostname).filter(process => process.filename.startsWith('daemons/') || process.filename.startsWith('bin/'))
+			const processes = this._ns
+				.ps(hostname)
+				.filter((process) => process.filename.startsWith('daemons/') || process.filename.startsWith('bin/'))
 			return {
 				hostname: hostname,
 				processes: processes,
 			}
 		})
-		processesByHost.forEach(byHostEntry => {
+		processesByHost.forEach((byHostEntry) => {
 			const processByFilename = Array.from(this.groupByFilename(byHostEntry.processes))
-			processByFilename.forEach(byFilenameEntry => {
+			processByFilename.forEach((byFilenameEntry) => {
 				const cost = this._ns.getScriptRam(byFilenameEntry.filename, byHostEntry.hostname) * 1000
-				this.createReservation(continuousReservationsOwner, byHostEntry.hostname, cost * byFilenameEntry.processes.length, {
-					name: byFilenameEntry.filename,
-					allocationSize: cost,
-					tickets: byFilenameEntry.processes.length,
-				})
+				this.createReservation(
+					continuousReservationsOwner,
+					byHostEntry.hostname,
+					cost * byFilenameEntry.processes.length,
+					{
+						name: byFilenameEntry.filename,
+						allocationSize: cost,
+						tickets: byFilenameEntry.processes.length,
+					},
+				)
 			})
 		})
 	}
 
-	* groupByFilename(list: ProcessInfo[]) {
-		const groups = new Map<string, ProcessInfo[]>();
+	*groupByFilename(list: ProcessInfo[]) {
+		const groups = new Map<string, ProcessInfo[]>()
 		for (const item of list) {
 			const group = groups.get(item.filename) ?? []
 			group.push(item)
 			groups.set(item.filename, group)
 		}
 		for (const [filename, processes] of groups) {
-			yield {filename, processes}
+			yield { filename, processes }
 		}
 	}
 
@@ -176,9 +176,9 @@ class RamManagerDaemon {
 
 		if (request.affinity !== undefined) {
 			if (request.affinity.hard && request.affinity.anti) {
-				ramTableKeys = ramTableKeys.filter(hostname => !request.affinity?.hostnames.includes(hostname))
+				ramTableKeys = ramTableKeys.filter((hostname) => !request.affinity?.hostnames.includes(hostname))
 			} else if (request.affinity.hard && !request.affinity.anti) {
-				ramTableKeys = ramTableKeys.filter(hostname => request.affinity?.hostnames.includes(hostname))
+				ramTableKeys = ramTableKeys.filter((hostname) => request.affinity?.hostnames.includes(hostname))
 			} else if (!request.affinity.hard && request.affinity.anti) {
 				ramTableKeys = ramTableKeys.sort((a, b) => {
 					if (request.affinity?.hostnames.includes(a) && request.affinity?.hostnames.includes(b)) {
@@ -281,7 +281,7 @@ class RamManagerDaemon {
 			name: request.name,
 			hostname: hostname,
 			ramMB: ramMB,
-			allocationSize: request.allocationSize
+			allocationSize: request.allocationSize,
 		}
 
 		if (request.affinity !== undefined) {
@@ -305,7 +305,7 @@ class RamManagerDaemon {
 	releaseTimedOutReservations(): void {
 		const now = new Date().getTime()
 		Object.entries(this._reservationTable).forEach((entry) => {
-			this._reservationTable[entry[0]] = entry[1].filter(reservation => {
+			this._reservationTable[entry[0]] = entry[1].filter((reservation) => {
 				if (reservation.timeout === undefined) {
 					return true
 				}

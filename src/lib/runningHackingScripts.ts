@@ -1,6 +1,6 @@
-import {NS} from '@ns'
-import {Logger} from 'lib/logging/Logger'
-import {getNetNodes} from 'lib/NetNode'
+import type { NS } from '@ns'
+import { Logger } from 'lib/logging/Logger'
+import { getNetNodes } from 'lib/NetNode'
 import * as enums from 'lib/enums'
 
 const launchpadScripts = Object.values(enums.LaunchpadScripts) as string[]
@@ -14,19 +14,21 @@ const launchpadScripts = Object.values(enums.LaunchpadScripts) as string[]
 export async function runningHackingScripts(ns: NS, targetHostname: string): Promise<void> {
 	const logger = new Logger(ns)
 
-	const processesByHostname = getNetNodes(ns).map(node => {
-		const processes = ns.ps(node.hostname)
-			.filter(process => process.args.includes(targetHostname))
-			.filter(process => launchpadScripts.includes(process.filename))
-		return {
-			hostname: node.hostname,
-			processes: processes,
-		}
-	}).filter(entry => entry.processes.length > 0)
+	const processesByHostname = getNetNodes(ns)
+		.map((node) => {
+			const processes = ns
+				.ps(node.hostname)
+				.filter((process) => process.args.includes(targetHostname))
+				.filter((process) => launchpadScripts.includes(process.filename))
+			return {
+				hostname: node.hostname,
+				processes: processes,
+			}
+		})
+		.filter((entry) => entry.processes.length > 0)
 
 	if (processesByHostname.length > 0) {
-		logger.info()
-			.print('Waiting for running hacking scripts to conclude')
+		logger.info().print('Waiting for running hacking scripts to conclude')
 	}
 
 	for (const entry of processesByHostname) {

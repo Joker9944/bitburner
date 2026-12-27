@@ -1,4 +1,4 @@
-import {HGWFormulasCalculator} from '/lib/HGWFormulasCalculator'
+import type { HGWFormulasCalculator } from '/lib/HGWFormulasCalculator'
 import * as enums from '/lib/enums'
 
 export function calculateServerValue(calculator: HGWFormulasCalculator, weightMPS = 1, weightEPS = 1, weightTU = 1): number {

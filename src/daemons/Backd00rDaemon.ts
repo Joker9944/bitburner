@@ -1,8 +1,9 @@
-import {NS} from '@ns'
-import {Logger} from 'lib/logging/Logger'
-import {Toaster} from 'lib/logging/Toaster'
-import {getNetNodes, NetNode} from 'lib/NetNode'
-import * as enums from "/lib/enums";
+import type { NS } from '@ns'
+import { Logger } from 'lib/logging/Logger'
+import { Toaster } from 'lib/logging/Toaster'
+import type { NetNode } from 'lib/NetNode'
+import { getNetNodes } from 'lib/NetNode'
+import * as enums from '/lib/enums'
 
 const backdoorPropertyServers = Object.values(enums.BackdoorPropertyServers) as string[]
 
@@ -31,22 +32,18 @@ export class Backd00rDaemon {
 		this.execServerHostname = 'home'
 
 		this.net = getNetNodes(ns, this.execServerHostname)
-			.filter(node => node.hostname !== 'home')
-			.filter(node => ns.getServer(node.hostname).backdoorInstalled !== undefined)
+			.filter((node) => node.hostname !== 'home')
+			.filter((node) => ns.getServer(node.hostname).backdoorInstalled !== undefined)
 		this.backdooredServersCount = this.net
-			.map(node => ns.getServer(node.hostname))
-			.filter(server => server.backdoorInstalled)
-			.length
-		this.logger
-			.info()
-			.withFormat('%s server(s) already backdoored')
-			.print(this.backdooredServersCount)
+			.map((node) => ns.getServer(node.hostname))
+			.filter((server) => server.backdoorInstalled).length
+		this.logger.info().withFormat('%s server(s) already backdoored').print(this.backdooredServersCount)
 	}
 
 	async main(): Promise<void> {
 		while (this.backdooredServersCount < this.net.length) {
 			const backdoorableServers = this.net
-				.filter(node => {
+				.filter((node) => {
 					const server = this.ns.getServer(node.hostname)
 					return !server.backdoorInstalled && server.hasAdminRights
 				})
@@ -73,20 +70,17 @@ export class Backd00rDaemon {
 			}
 		}
 
-		this.logger.info()
-			.print('Installed a backdoor on all servers')
+		this.logger.info().print('Installed a backdoor on all servers')
 		this.toaster.success('Installed a backdoor on all servers', 'backd00r')
 	}
 
 	async backdoor(target: NetNode): Promise<void> {
-		target.searchPathUp(this.execServerHostname).forEach(path => {
+		target.searchPathUp(this.execServerHostname).forEach((path) => {
 			this.ns.singularity.connect(path.hostname)
 		})
 		await this.ns.singularity.installBackdoor()
 		this.ns.singularity.connect(this.execServerHostname)
-		this.logger.info()
-			.withIdentifier(target.hostname)
-			.print('Installed backdoor')
+		this.logger.info().withIdentifier(target.hostname).print('Installed backdoor')
 		this.toaster.info('Installed backdoor', target.hostname)
 	}
 }

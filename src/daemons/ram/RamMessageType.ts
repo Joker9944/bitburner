@@ -39,6 +39,5 @@ export function calculateTickets(reservation: Reservation): number {
 }
 
 export function calculateTotalTickets(reservations: Reservation[]): number {
-	return reservations.map(reservation => calculateTickets(reservation))
-		.reduce((a, b) => a + b)
+	return reservations.map((reservation) => calculateTickets(reservation)).reduce((a, b) => a + b)
 }

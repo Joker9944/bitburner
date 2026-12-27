@@ -1,4 +1,4 @@
 export enum CnCEndpoints {
 	get,
-	set
+	set,
 }

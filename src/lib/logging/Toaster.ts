@@ -1,5 +1,5 @@
-import {NS} from '@ns'
-import {Severity} from "/lib/logging/Severity";
+import type { NS } from '@ns'
+import { Severity } from '/lib/logging/Severity'
 
 const defaultLength = 10000
 

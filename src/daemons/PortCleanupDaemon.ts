@@ -1,10 +1,11 @@
-import {NS} from "@ns";
-import {Logger} from 'lib/logging/Logger'
-import {Envelop, IpcPortClient} from "/lib/ipc/IpcPortClient";
+import type { NS } from '@ns'
+import { Logger } from 'lib/logging/Logger'
+import type { Envelop } from '/lib/ipc/IpcPortClient'
+import { IpcPortClient } from '/lib/ipc/IpcPortClient'
 import * as enums from 'lib/enums'
 
 export const portCleanupIdentifier = 'port-cleanup-daemon'
-const allActivePorts = Object.values(enums.PortCleanup).filter(value => Number.isInteger(value))
+const allActivePorts = Object.values(enums.PortCleanup).filter((value) => Number.isInteger(value))
 
 const timeout = 10000
 
@@ -24,7 +25,7 @@ export class PortCleanupDaemon {
 	constructor(ns: NS) {
 		this._ns = ns
 		this._logger = new Logger(ns)
-		allActivePorts.forEach(port => this._clients.push(new IpcPortClient<unknown>(ns, portCleanupIdentifier, +port)))
+		allActivePorts.forEach((port) => this._clients.push(new IpcPortClient<unknown>(ns, portCleanupIdentifier, +port)))
 	}
 
 	async main(): Promise<void> {
@@ -39,7 +40,8 @@ export class PortCleanupDaemon {
 				}
 				const sent = (envelope as Envelop<unknown>).sent
 				if (now > sent + timeout) {
-					this._logger.warn()
+					this._logger
+						.warn()
 						.withFormat('Message in queue for longer than %s seconds %s')
 						.print(timeout / 1000, JSON.stringify(envelope))
 					client.pop()
