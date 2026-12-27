@@ -71,6 +71,8 @@ class RamManagerDaemon {
 				const data = handler.request.messageData
 				if (data === undefined) {
 					this._logger.error().withIdentifier(handler.request.messageId).print('Ram reservation request without data')
+					await handler.respond('NOK')
+					break
 				}
 				this.releaseReservations(handler.request.requester)
 				this._logger.info().withIdentifier(handler.request.messageId).print('Reserving ram')
@@ -110,6 +112,8 @@ class RamManagerDaemon {
 				const data = handler.request.messageData
 				if (data === undefined) {
 					this._logger.error().withIdentifier(handler.request.messageId).print('Lookup request without data')
+					await handler.respond('NOK')
+					break
 				}
 				this._logger.info().withIdentifier(handler.request.messageId).print('Looking up free ram by allocation')
 				const allocationSize = data as number

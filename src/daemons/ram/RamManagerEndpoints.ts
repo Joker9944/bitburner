@@ -4,7 +4,7 @@
 export enum RamManagerEndpoints {
 	/**
 	 * Replaces the requester's reservations. Data: `ReservationRequest[]`. Answers `ReservationsByKey`, empty when
-	 * rejected.
+	 * rejected, or `NOK` without data.
 	 */
 	requestReservation,
 	/**
@@ -17,7 +17,7 @@ export enum RamManagerEndpoints {
 	lookupReservations,
 	/**
 	 * Data: allocation size in MB. Answers unreserved RAM per server in whole allocations, counting the requester's
-	 * own reservations as free.
+	 * own reservations as free, or `NOK` without data.
 	 */
 	lookupFreeRamByAllotments,
 }
