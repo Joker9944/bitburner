@@ -36,7 +36,7 @@ export function autocomplete(data: AutocompleteData, args: string[]): unknown {
  * `run commands/crawl.ts [<origin>] [--max-depth -1] [--watch]`
  *
  * @remarks
- * `--watch` reprints every 2 s. See `.okf/scripts/crawl.md`.
+ * `--watch` rescans and reprints every 2 s. See `.okf/scripts/crawl.md`.
  */
 export async function main(ns: NS): Promise<void> {
 	const args = ns.flags(argsSchema)
@@ -46,19 +46,14 @@ export async function main(ns: NS): Promise<void> {
 
 	const formatter = new Formatter(ns)
 	const logger = new Logger(ns)
-	const printer = new NetNodePrinter(ns, formatter, logger)
+	const crawl = () => travelNetTree(getNetTree(ns, origin, maxDepth), new NetNodePrinter(ns, formatter, logger))
 
 	logger.logEntry().terminal().print('~~~~~~~~~~ Beginning crawl ~~~~~~~~~~')
 	logger.logEntry().terminal().print(' ')
-	if (watch) {
-		const netTree = getNetTree(ns, origin, maxDepth)
-		// noinspection InfiniteLoopJS
-		while (true) {
-			travelNetTree(netTree, printer)
-			await ns.sleep(2000)
-		}
-	} else {
-		travelNetTree(getNetTree(ns, origin, maxDepth), printer)
+	crawl()
+	while (watch) {
+		await ns.sleep(2000)
+		crawl()
 	}
 }
 

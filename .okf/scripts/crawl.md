@@ -5,7 +5,7 @@ description: Prints the network as a tree with rooting status, hacking stats and
 resource: src/commands/crawl.ts
 tags: [command, network]
 status: stable
-generated: { by: claude/opus-5-5, at: '2026-12-27T14:56:27Z' }
+generated: { by: claude/opus-5-5, at: '2026-12-27T14:58:41Z' }
 verified: [{ by: 'human:joker9944', at: '2026-12-27T14:19:36Z' }]
 sources:
   - id: crawl
@@ -22,7 +22,7 @@ run commands/crawl.ts [<origin>] [--max-depth -1] [--watch]
 | ------------- | -------------- | ---------------------------------------- |
 | `<origin>`    | current server | root of the printed tree                 |
 | `--max-depth` | `-1`           | levels below the origin, `-1` = no limit |
-| `--watch`     | `false`        | reprint the tree every 2 s               |
+| `--watch`     | `false`        | rescan and reprint every 2 s             |
 
 # Per server
 

@@ -32,7 +32,7 @@ Severity: **high** (breaks normal operation), **medium** (breaks a realistic cas
 | F-23 | medium   | fixed     | `infiltrations` reads a private field and overruns short lists                    |
 | F-24 | low      | open      | `findExpCost` mixes up multipliers and returns an arbitrary exp in the level      |
 | F-25 | low      | won't fix | `playground` throws when no `bin/` script runs on home                            |
-| F-26 | low      | open      | `crawl --watch` never refreshes the tree, level or port breaker count             |
+| F-26 | low      | fixed     | `crawl --watch` never refreshes the tree, level or port breaker count             |
 | F-27 | low      | fixed     | `threads` and `reservations` share one RAM client identifier                      |
 | F-28 | low      | open      | RAM port names say the opposite of what the ports carry                           |
 
