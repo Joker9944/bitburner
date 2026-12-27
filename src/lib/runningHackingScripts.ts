@@ -6,10 +6,7 @@ import * as enums from 'lib/enums'
 const launchpadScripts = Object.values(enums.LaunchpadScripts) as string[]
 
 /**
- * Waits for all hacking scripts targeting a server to finnish.
- *
- * @param {NS} ns
- * @param {String} targetHostname
+ * Waits for all hacking scripts targeting a server to finish.
  */
 export async function runningHackingScripts(ns: NS, targetHostname: string): Promise<void> {
 	const logger = new Logger(ns)
