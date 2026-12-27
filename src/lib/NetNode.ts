@@ -1,13 +1,24 @@
 import type { NS } from '@ns'
 
+/**
+ * The network as a tree, built by scanning outward from `origin`.
+ *
+ * @param maxDepth - levels below `origin`; -1 for no limit
+ */
 export function getNetTree(ns: NS, origin = 'home', maxDepth = -1): NetNode {
 	return buildNetNode(ns, origin, origin, 0, maxDepth)
 }
 
+/**
+ * A single node for `hostname`, without children.
+ */
 export function getNetNode(ns: NS, hostname: string): NetNode {
 	return getNetTree(ns, hostname, 0)
 }
 
+/**
+ * Every node of `getNetTree`, depth first, `origin` first.
+ */
 export function getNetNodes(ns: NS, origin = 'home', maxDepth = -1): NetNode[] {
 	return getNetTree(ns, origin, maxDepth).flat()
 }
@@ -24,6 +35,9 @@ function buildNetNode(ns: NS, parent: string, current: string, depth: number, ma
 	}
 }
 
+/**
+ * A server in the network tree. `parent` points towards the origin.
+ */
 export class NetNode {
 	private readonly _ns: NS
 
@@ -31,6 +45,9 @@ export class NetNode {
 	parent?: NetNode
 	readonly children: NetNode[]
 	readonly depth: number
+	/**
+	 * Whether this is the origin of the tree.
+	 */
 	readonly netRoot: boolean
 
 	constructor(ns: NS, hostname: string, children: NetNode[], depth: number, netRoot: boolean) {
@@ -43,6 +60,9 @@ export class NetNode {
 		this.netRoot = netRoot
 	}
 
+	/**
+	 * This node and all nodes below it, depth first.
+	 */
 	flat(): NetNode[] {
 		if (this.children.length > 0) {
 			const children = this.children.map((child) => child.flat()).flat()
@@ -53,6 +73,13 @@ export class NetNode {
 		}
 	}
 
+	/**
+	 * Path from an ancestor down to this node, for `singularity.connect` hop by hop.
+	 *
+	 * @param destinationHostname - an ancestor of this node, usually the tree origin
+	 * @returns nodes from `destinationHostname` to this node, both included
+	 * @throws Error when `destinationHostname` is not an ancestor
+	 */
 	searchPathUp(destinationHostname: string): NetNode[] {
 		if (this.hostname === destinationHostname) {
 			return [this]

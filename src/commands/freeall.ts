@@ -3,6 +3,9 @@ import { getNetNodes } from 'lib/NetNode'
 import { Formatter } from '/lib/logging/Formatter'
 import { Logger } from '/lib/logging/Logger'
 
+/**
+ * Prints total, used and available RAM over all rooted servers, as the game reports it.
+ */
 export async function main(ns: NS): Promise<void> {
 	const formatter = new Formatter(ns)
 	const logger = new Logger(ns)

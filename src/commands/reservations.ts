@@ -5,6 +5,9 @@ import { Formatter } from '/lib/logging/Formatter'
 
 const identifier = 'command-threads'
 
+/**
+ * Prints the RAM manager's reservations per server, with owner, size and timeout, and network totals.
+ */
 export async function main(ns: NS): Promise<void> {
 	const formatter = new Formatter(ns)
 	const logger = new Logger(ns)

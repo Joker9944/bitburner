@@ -8,6 +8,11 @@ export function autocomplete(data: AutocompleteData, args: string[]): unknown {
 	return [...data.servers]
 }
 
+/**
+ * Prints the connect path from the current server to `<target>`.
+ *
+ * `run commands/pathfinder.ts <target>`
+ */
 export async function main(ns: NS): Promise<void> {
 	const args = ns.flags([])
 	const target = positionalArgument(args, 0, 'n00dles') as string

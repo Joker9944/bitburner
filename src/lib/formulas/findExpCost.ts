@@ -1,5 +1,8 @@
 import type { NS, SkillsFormulas } from '@ns'
 
+/**
+ * Total hacking exp needed to reach `targetSkillLevel`, including player and BitNode multipliers.
+ */
 export function findExpCost(ns: NS, targetSkillLevel: number): number {
 	const hackingExpMultiplier = ns.getPlayer().mults.hacking_exp * ns.getBitNodeMultipliers().HackExpGain
 	const hackingSkillMultiplier = ns.getPlayer().mults.hacking * ns.getBitNodeMultipliers().HackingLevelMultiplier

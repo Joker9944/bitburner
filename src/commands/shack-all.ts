@@ -4,6 +4,12 @@ import * as enums from '/lib/enums'
 
 const batcherScripts = Object.values(enums.BatcherScripts) as string[]
 
+/**
+ * Starts an H4cker for every rooted server with money and growth that no controller on this server targets yet.
+ *
+ * @remarks
+ * Starts are 400 ms apart. See `.okf/scripts/shack-all.md`.
+ */
 export async function main(ns: NS): Promise<void> {
 	const execServerHostname = ns.getHostname()
 	const runningBatcherArgs = ns

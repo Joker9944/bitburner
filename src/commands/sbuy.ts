@@ -8,6 +8,9 @@ enum Args {
 	next = 'next',
 }
 
+/**
+ * `--all` buys every port breaker, `--next` the cheapest missing one.
+ */
 export const argsSchema = [
 	[Args.all, false],
 	[Args.next, false],
@@ -19,6 +22,14 @@ export function autocomplete(data: AutocompleteData, args: string[]): unknown {
 	return [...Object.values(enums.PortBreakerFiles)]
 }
 
+/**
+ * Buys the TOR router, then the selected port breakers not yet owned.
+ *
+ * `run commands/sbuy.ts --all | --next | <program>...`
+ *
+ * @remarks
+ * Requires Singularity.
+ */
 export async function main(ns: NS): Promise<void> {
 	const logger = new Logger(ns)
 

@@ -29,6 +29,14 @@ export function autocomplete(data: AutocompleteData, args: string[]): unknown {
 	return [...data.servers]
 }
 
+/**
+ * Prints the network as a tree with rooting status, hacking stats and server value.
+ *
+ * `run commands/crawl.ts [<origin>] [--max-depth -1] [--watch]`
+ *
+ * @remarks
+ * `--watch` reprints every 2 s. See `.okf/scripts/crawl.md`.
+ */
 export async function main(ns: NS): Promise<void> {
 	const args = ns.flags(argsSchema)
 	const maxDepth = args[enums.CommonArgs.maxDepth] as number

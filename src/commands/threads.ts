@@ -4,6 +4,9 @@ import { createRamClient } from '/daemons/ram/IpcRamClient'
 
 const identifier = 'command-threads'
 
+/**
+ * Prints the threads the RAM manager could still lend, per server and in total.
+ */
 export async function main(ns: NS): Promise<void> {
 	const logger = new Logger(ns)
 

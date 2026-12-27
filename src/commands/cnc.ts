@@ -6,6 +6,9 @@ import { simplex } from '/lib/ipc/messaging/IpcMessagingClient'
 import type { ArgsSchema } from '/lib/ArgsSchema'
 import * as enums from '/lib/enums'
 
+/**
+ * Identifier of this command on the CnC messaging port.
+ */
 export const cncCommandIdentifier = 'command-cnc'
 
 const argsSchema = [
@@ -19,6 +22,14 @@ export function autocomplete(data: AutocompleteData, args: string[]): unknown {
 	return []
 }
 
+/**
+ * Prints the bounds, or changes the ones given.
+ *
+ * `run commands/cnc.ts [--max-hack-percentage <0–1>] [--max-threads <n>]`
+ *
+ * @remarks
+ * A flag left at -1 keeps its bound. See `.okf/scripts/cnc.md`.
+ */
 export async function main(ns: NS): Promise<void> {
 	const args = ns.flags(argsSchema)
 	const maxHackPercentage = args[enums.CommonArgs.maxHackPercentage] as number

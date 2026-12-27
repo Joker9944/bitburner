@@ -8,6 +8,14 @@ import * as enums from 'lib/enums'
 const portBreakerFiles = Object.values(enums.PortBreakerFiles)
 const launchpadScripts = Object.values(enums.LaunchpadScripts)
 
+/**
+ * Roots every server as soon as hacking level and port breakers allow, then exits.
+ *
+ * @remarks
+ * Runs every owned port breaker and `nuke` on each rootable server, then copies the launchpad workers onto it.
+ * Checks again every 10 s while nothing is rootable. Started on home by `commands/start`.
+ * See `.okf/scripts/r00ter-daemon.md`.
+ */
 export async function main(ns: NS): Promise<void> {
 	ns.disableLog('ALL')
 	await new R00terDaemon(ns).main()

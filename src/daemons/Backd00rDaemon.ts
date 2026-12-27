@@ -7,6 +7,14 @@ import * as enums from '/lib/enums'
 
 const backdoorPropertyServers = Object.values(enums.BackdoorPropertyServers) as string[]
 
+/**
+ * Installs a backdoor on every rooted server, faction servers first, then exits.
+ *
+ * @remarks
+ * Requires Singularity. Moves the player's terminal to each target and back to home, interrupting whatever
+ * happens in the terminal. Checks again every 10 s while no rooted server is left without a backdoor.
+ * See `.okf/scripts/backd00r-daemon.md`.
+ */
 export async function main(ns: NS): Promise<void> {
 	ns.disableLog('ALL')
 	await new Backd00rDaemon(ns).main()

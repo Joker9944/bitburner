@@ -28,6 +28,14 @@ export function autocomplete(data: AutocompleteData, args: string[]): unknown {
 	return []
 }
 
+/**
+ * Lists infiltration locations, filtered by difficulty and sorted by reward.
+ *
+ * `run commands/infiltrations.ts [--difficulty medium] [--sort rep] [--limit 5]`
+ *
+ * @remarks
+ * See `.okf/scripts/infiltrations.md` for the flag values.
+ */
 export async function main(ns: NS): Promise<void> {
 	const formatter = new Formatter(ns)
 	const logger = new Logger(ns)

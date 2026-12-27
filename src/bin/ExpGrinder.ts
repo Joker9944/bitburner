@@ -22,6 +22,15 @@ export function autocomplete(data: AutocompleteData, args: string[]): unknown {
 	return []
 }
 
+/**
+ * Weakens one target forever with as many threads as RAM allows, to farm hacking exp.
+ *
+ * `run bin/ExpGrinder.ts [<target>] [--max-threads 10000]`
+ *
+ * @remarks
+ * Renews its weaken reservation as `exp-grinder-<target>` every 60 s, sized to the lendable threads capped by
+ * `--max-threads`. See `.okf/scripts/exp-grinder.md`.
+ */
 export async function main(ns: NS): Promise<void> {
 	ns.disableLog('ALL')
 
