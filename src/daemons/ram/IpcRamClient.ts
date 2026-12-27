@@ -18,8 +18,8 @@ export function createRamClient(ns: NS, identifier: string): IpcRamClient {
 		ns,
 		ramManagerIdentifier,
 		identifier,
-		enums.PortIndex.ramMessagingServerIn,
-		enums.PortIndex.ramMessagingClientIn,
+		enums.PortIndex.ramResponses,
+		enums.PortIndex.ramRequests,
 	)
 	return new IpcRamClient(client, identifier, new Toaster(ns))
 }

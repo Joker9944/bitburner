@@ -42,12 +42,7 @@ class RamManagerDaemon {
 		this._ns = ns
 
 		this._logger = new Logger(ns)
-		this._server = duplex(
-			ns,
-			ramManagerIdentifier,
-			enums.PortIndex.ramMessagingClientIn,
-			enums.PortIndex.ramMessagingServerIn,
-		)
+		this._server = duplex(ns, ramManagerIdentifier, enums.PortIndex.ramRequests, enums.PortIndex.ramResponses)
 
 		this._reservationTable.home = []
 		this._reservationTable.home.push({

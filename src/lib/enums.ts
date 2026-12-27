@@ -80,11 +80,11 @@ export enum PortIndex {
 	/**
 	 * RAM manager requests, from clients to the daemon.
 	 */
-	ramMessagingClientIn = 1,
+	ramRequests = 1,
 	/**
 	 * RAM manager responses, from the daemon to clients.
 	 */
-	ramMessagingServerIn = 2,
+	ramResponses = 2,
 	cncBroadcasting = 3,
 	cncMessaging = 4,
 }
@@ -93,8 +93,8 @@ export enum PortIndex {
  * Ports the port cleanup daemon watches.
  */
 export enum PortCleanup {
-	ramMessagingClientIn = PortIndex.ramMessagingClientIn,
-	ramMessagingServerIn = PortIndex.ramMessagingServerIn,
+	ramRequests = PortIndex.ramRequests,
+	ramResponses = PortIndex.ramResponses,
 	cncMessaging = PortIndex.cncMessaging,
 }
 
