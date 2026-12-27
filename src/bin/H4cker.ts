@@ -10,6 +10,15 @@ export function autocomplete(data: AutocompleteData, args: string[]): unknown {
 	return [...data.servers]
 }
 
+/**
+ * Per-target entry point: preps the target with Fluffer if needed, then batches it with Batcher forever.
+ *
+ * `run bin/H4cker.ts <target> [--max-hack-percentage 0.3] [--hack-percentage-suggestion 0.2]`
+ *
+ * @remarks
+ * Runs Fluffer's and Batcher's `main` inside this process, so it takes Batcher's flags and passes them through.
+ * See `.okf/scripts/h4cker.md`.
+ */
 export async function main(ns: NS): Promise<void> {
 	ns.disableLog('ALL')
 

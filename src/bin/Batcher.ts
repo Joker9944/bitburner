@@ -25,6 +25,13 @@ enum Args {
 	hackPercentageSuggestion = 'hack-percentage-suggestion',
 }
 
+/**
+ * Flags of Batcher, also accepted by H4cker, which runs Batcher in-process.
+ *
+ * @remarks
+ * `--max-hack-percentage` (0–1) is the cap until the first refresh replaces it with the CnC bound.
+ * `--hack-percentage-suggestion` (0–1) seeds the first hack percentage search.
+ */
 export const argsSchema = [
 	[enums.CommonArgs.maxHackPercentage, 0.3],
 	[Args.hackPercentageSuggestion, 0.2],
@@ -36,6 +43,17 @@ export function autocomplete(data: AutocompleteData, args: string[]): unknown {
 	return [...data.servers]
 }
 
+/**
+ * Runs HGW batches against a prepped target forever, one batch in flight at a time.
+ *
+ * `run bin/Batcher.ts <target> [--max-hack-percentage 0.3] [--hack-percentage-suggestion 0.2]`
+ *
+ * @remarks
+ * Every 60 s it reloads the bounds and the thread budget, picks the largest hack percentage that fits, and renews its
+ * reservations as `batcher-<target>`. Reservations are also renewed early when the thread counts no longer match
+ * them. Logs and toasts money or security drift after each batch.
+ * See `.okf/scripts/batcher.md`.
+ */
 export async function main(ns: NS): Promise<void> {
 	ns.disableLog('ALL')
 
@@ -267,6 +285,9 @@ class Batcher {
 		}
 	}
 
+	/**
+	 * Thread budget per batch: lendable weaken-sized threads, capped by what a batch at the max hack percentage needs.
+	 */
 	async determineMaxThreads(): Promise<number> {
 		const maxAvailableThreads = await this._ramClient.lookupTotalThreads()
 		const maxNeededThreads = this._calculator.findThreadCounts()
@@ -282,10 +303,22 @@ class Batcher {
 		this._calculator.maxHackPercentage = bounds.maxHackPercentage
 	}
 
+	/**
+	 * Picks the largest hack percentage whose batch fits the thread budget, capped by the max hack percentage.
+	 */
 	refreshHackPercentage(): void {
 		this._hackPercentage = this._calculator.findHackingPercentage(this._maxThreads)
 	}
 
+	/**
+	 * Replaces the reservations with ones for `calculatedThreads`, held until the next refresh.
+	 *
+	 * @remarks
+	 * The thread counts assume home's core count, so weaken and grow prefer home and are pinned to it when it has more
+	 * than one core. Hack avoids home to leave room for them.
+	 *
+	 * @param batchDuration - in ms
+	 */
 	async reserveThreads(batchDuration: number, calculatedThreads: HGWThreads): Promise<void> {
 		const reservationTime = batchDuration > refreshPeriod ? batchDuration : refreshPeriod + batchDuration // TODO improve less than calculation
 		this._reservations = await this._ramClient.reserveThreads(

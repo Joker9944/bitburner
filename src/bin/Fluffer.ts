@@ -21,6 +21,17 @@ export function autocomplete(data: AutocompleteData, args: string[]): unknown {
 	return [...data.servers]
 }
 
+/**
+ * Preps a target to minimum security and then maximum money, and exits.
+ *
+ * `run bin/Fluffer.ts <target>`
+ *
+ * @remarks
+ * Waits for launchpad workers already hitting the target, then runs one round at a time: weaken-only rounds until
+ * security is at minimum, then grow rounds with enough weaken to cancel the grow's security increase. Each round
+ * reserves RAM as `fluffer-<target>`; all reservations are released at the end.
+ * See `.okf/scripts/fluffer.md`.
+ */
 export async function main(ns: NS): Promise<void> {
 	ns.disableLog('ALL')
 
@@ -156,6 +167,7 @@ class Fluffer {
 		let growBatch = 1
 		while (this._calculator.targetServer.moneyAvailable! < this._calculator.targetServer.moneyMax!) {
 			const maxThreads = await this.determineMaxThreads()
+			// ~10 % of the budget is left for the weaken that cancels the grow
 			const calculatedThreadsGrow = Math.floor(maxThreads * 0.9) // TODO find a way to improve this
 			const securityDecrease = this._calculator.calculateSecurityDecrease()
 			const securityDeficit = calculatedThreadsGrow * enums.Security.growIncrease
@@ -251,6 +263,9 @@ class Fluffer {
 		await this._ramClient.releaseReservations()
 	}
 
+	/**
+	 * Thread budget for one round: lendable weaken-sized threads, capped by the `maxThreads` bound.
+	 */
 	async determineMaxThreads(): Promise<number> {
 		const maxAvailableThreads = await this._ramClient.lookupTotalThreads()
 		const maxNeededThreads = (await this._broadcastClient.get()).maxThreads
