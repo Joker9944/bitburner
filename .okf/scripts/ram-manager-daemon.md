@@ -5,8 +5,8 @@ description: Central bookkeeper that lends network RAM to controllers as timed r
 resource: src/daemons/ram/RamManagerDaemon.ts
 tags: [daemon, ram]
 status: stable
-generated: { by: claude/opus-5-5, at: '2026-12-27T13:40:00Z' }
-verified: [{ by: 'human:joker9944', at: '2026-12-27T13:46:35Z' }]
+generated: { by: claude/opus-5-5, at: '2026-12-27T14:27:56Z' }
+verified: [{ by: 'human:joker9944', at: '2026-12-27T13:46:35Z' }, { by: 'human:joker9944', at: '2026-12-27T14:44:24Z' }]
 sources:
   - id: daemon
     resource: src/daemons/ram/RamManagerDaemon.ts
@@ -21,7 +21,7 @@ Keeps a table of the RAM of every rooted server and a table of
 run threads instead of inspecting servers themselves. It does **not** read actual RAM
 usage: free RAM is `maxRam - reserved`.[^daemon]
 
-Identifier `daemon-ram-manager`. Listens on port 2, answers on port 1
+Identifier `daemon-ram-manager`. Listens on port 1, answers on port 2
 (see [port map](/architecture/ports.md)). Clients use the
 [RAM reservation module](/modules/ram-reservations.md).
 

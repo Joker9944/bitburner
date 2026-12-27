@@ -34,6 +34,7 @@ Severity: **high** (breaks normal operation), **medium** (breaks a realistic cas
 | F-25 | low      | won't fix | `playground` throws when no `bin/` script runs on home                            |
 | F-26 | low      | open      | `crawl --watch` never refreshes the tree, level or port breaker count             |
 | F-27 | low      | open      | `threads` and `reservations` share one RAM client identifier                      |
+| F-28 | low      | open      | RAM port names say the opposite of what the ports carry                           |
 
 ## F-01: H4cker and Fluffer reject every flag
 
@@ -229,3 +230,11 @@ Severity: **high** (breaks normal operation), **medium** (breaks a realistic cas
 - **Where:** `src/commands/threads.ts:5`, `src/commands/reservations.ts:6`
 - **Observed:** both use `command-threads`. Run together, one can read the other's response (see F-08).
 - **Intended:** one identifier per command.
+
+## F-28: RAM port names say the opposite of what the ports carry
+
+- **Where:** `src/lib/enums.ts:52-55`, `src/daemons/ram/IpcRamClient.ts:10-16`, `src/daemons/ram/RamManagerDaemon.ts:33-38`
+- **Observed:** clients write requests to port 1 (`ramMessagingClientIn`) and read responses from port 2
+  (`ramMessagingServerIn`). The daemon reads 1 and writes 2. Each name describes the side that does _not_ read the
+  port. The wiring is consistent, so it works, but the names mislead.
+- **Intended:** rename to match the traffic, e.g. `ramRequests` / `ramResponses`.

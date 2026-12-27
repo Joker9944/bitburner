@@ -4,8 +4,8 @@ title: Port map
 description: Which Netscript port carries which traffic, who writes and reads it, and how stale messages are dropped.
 tags: [architecture, ipc, ports]
 status: stable
-generated: { by: claude/opus-5-5, at: '2026-12-27T13:19:09Z' }
-verified: [{ by: 'human:joker9944', at: '2026-12-27T13:46:35Z' }]
+generated: { by: claude/opus-5-5, at: '2026-12-27T14:27:56Z' }
+verified: [{ by: 'human:joker9944', at: '2026-12-27T13:46:35Z' }, { by: 'human:joker9944', at: '2026-12-27T14:44:24Z' }]
 sources:
   - id: enums
     resource: src/lib/enums.ts
@@ -21,12 +21,12 @@ identifier. Port numbers live in `PortIndex`.[^enums]
 
 # Ports
 
-| Port | `PortIndex`            | Pattern                            | Writers                       | Readers                                                                  | Cleaned |
-| ---- | ---------------------- | ---------------------------------- | ----------------------------- | ------------------------------------------------------------------------ | ------- |
-| 1    | `ramMessagingClientIn` | responses from the RAM manager     | RamManager                    | every RAM client (`fluffer-<host>`, `batcher-<host>`, `command-threads`) | yes     |
-| 2    | `ramMessagingServerIn` | requests to the RAM manager        | RAM clients                   | RamManager                                                               | yes     |
-| 3    | `cncBroadcasting`      | broadcast, latest value only       | CnCBroadcaster                | Fluffer, Batcher (peek, never consume)                                   | no      |
-| 4    | `cncMessaging`         | requests and responses on one port | `cnc` command, CnCBroadcaster | both                                                                     | yes     |
+| Port | `PortIndex`            | Pattern                            | Writers                                                                  | Readers                                | Cleaned |
+| ---- | ---------------------- | ---------------------------------- | ------------------------------------------------------------------------ | -------------------------------------- | ------- |
+| 1    | `ramMessagingClientIn` | requests to the RAM manager        | every RAM client (`fluffer-<host>`, `batcher-<host>`, `command-threads`) | RamManager                             | yes     |
+| 2    | `ramMessagingServerIn` | responses from the RAM manager     | RamManager                                                               | RAM clients                            | yes     |
+| 3    | `cncBroadcasting`      | broadcast, latest value only       | CnCBroadcaster                                                           | Fluffer, Batcher (peek, never consume) | no      |
+| 4    | `cncMessaging`         | requests and responses on one port | `cnc` command, CnCBroadcaster                                            | both                                   | yes     |
 
 `PortCleanup` lists the ports the [port cleanup daemon](/scripts/port-cleanup-daemon.md)
 watches. Port 3 is excluded because its single message is meant to stay.
