@@ -21,21 +21,13 @@ import { Formatter } from '/lib/logging/Formatter'
 const identifierPrefix = 'batcher-'
 const refreshPeriod = 60000
 
-enum Args {
-	hackPercentageSuggestion = 'hack-percentage-suggestion',
-}
-
 /**
- * Flags of Batcher, also accepted by H4cker, which runs Batcher in-process.
+ * Flags of Batcher, also accepted by H4cker.
  *
  * @remarks
- * `--max-hack-percentage` (0–1) is the cap until the first refresh replaces it with the CnC bound.
  * `--hack-percentage-suggestion` (0–1) seeds the first hack percentage search.
  */
-export const argsSchema = [
-	[enums.CommonArgs.maxHackPercentage, 0.3],
-	[Args.hackPercentageSuggestion, 0.2],
-] as ArgsSchema
+export const argsSchema = [[enums.CommonArgs.hackPercentageSuggestion, 0.2]] as ArgsSchema
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function autocomplete(data: AutocompleteData, args: string[]): unknown {
@@ -46,10 +38,10 @@ export function autocomplete(data: AutocompleteData, args: string[]): unknown {
 /**
  * Runs HGW batches against a prepped target forever, one batch in flight at a time.
  *
- * `run bin/Batcher.ts <target> [--max-hack-percentage 0.3] [--hack-percentage-suggestion 0.2]`
+ * `run bin/Batcher.ts <target> [--hack-percentage-suggestion 0.2]`
  *
  * @remarks
- * Every 60 s it reloads the bounds and the thread budget, picks the largest hack percentage that fits, and renews its
+ * The max hack percentage comes from the CnC bounds. Every 60 s it reloads the bounds and the thread budget, picks the largest hack percentage that fits, and renews its
  * reservations as `batcher-<target>`. Reservations are also renewed early when the thread counts no longer match
  * them. Logs and toasts money or security drift after each batch.
  * See `.okf/scripts/batcher.md`.
@@ -58,14 +50,13 @@ export async function main(ns: NS): Promise<void> {
 	ns.disableLog('ALL')
 
 	const args = ns.flags(argsSchema)
-	const maxHackPercentage = args[enums.CommonArgs.maxHackPercentage] as number
-	const hackPercentageSuggestion = args[Args.hackPercentageSuggestion] as number
+	const hackPercentageSuggestion = args[enums.CommonArgs.hackPercentageSuggestion] as number
 	const targetServerHostname = positionalArgument(args, 0, 'n00dles') as string
 
-	await new Batcher(ns, targetServerHostname, maxHackPercentage, hackPercentageSuggestion).main()
+	await new Batcher(ns, targetServerHostname, hackPercentageSuggestion).main()
 }
 
-class Batcher {
+export class Batcher {
 	private readonly _ns: NS
 
 	private readonly _formatter: Formatter
@@ -83,7 +74,10 @@ class Batcher {
 	private _lastRefresh = -refreshPeriod - 1
 	private _batch = 1
 
-	constructor(ns: NS, targetServerHostname: string, maxHackPercentage: number, hackPercentageSuggestion: number) {
+	/**
+	 * @param hackPercentageSuggestion - 0–1, seeds the first hack percentage search
+	 */
+	constructor(ns: NS, targetServerHostname: string, hackPercentageSuggestion: number) {
 		this._ns = ns
 
 		this._formatter = new Formatter(ns)
@@ -93,7 +87,7 @@ class Batcher {
 		this._calculator = new HGWFormulasCalculator(
 			ns,
 			ns.getServer(targetServerHostname),
-			maxHackPercentage,
+			0, // replaced by the CnC bound on the first refresh, before any calculation
 			hackPercentageSuggestion,
 		)
 		this._ramClient = createRamClient(ns, identifierPrefix + targetServerHostname)

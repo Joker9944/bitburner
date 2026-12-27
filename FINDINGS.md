@@ -7,22 +7,22 @@ Severity: **high** (breaks normal operation), **medium** (breaks a realistic cas
 
 | ID   | Severity | Status    | Summary                                                                           |
 | ---- | -------- | --------- | --------------------------------------------------------------------------------- |
-| F-01 | medium   | open      | H4cker and Fluffer reject every flag                                              |
+| F-01 | medium   | fixed     | H4cker and Fluffer reject every flag                                              |
 | F-02 | high     | open      | A request that gets no RAM crashes the controller                                 |
-| F-03 | medium   | open      | Thread budget ignores affinity                                                    |
+| F-03 | medium   | deferred  | Thread budget ignores affinity                                                    |
 | F-04 | medium   | open      | Hack-percentage search can return a negative percentage                           |
 | F-05 | medium   | open      | `start` launches a second copy of every daemon                                    |
-| F-06 | question | open      | Fully rejected reservation kills the controller instead of retrying               |
+| F-06 | question | decided   | Fully rejected reservation kills the controller instead of retrying               |
 | F-07 | medium   | open      | `shack-all` picks targets above the hacking level, Batcher then throws            |
 | F-08 | low      | open      | Stale response can be consumed by the next instance with the same identifier      |
 | F-09 | low      | open      | `Logger.print` without a format prints only the first argument                    |
-| F-10 | question | open      | Batcher's `--max-hack-percentage` is overwritten on the first refresh             |
-| F-11 | question | open      | `bounds.maxThreads` is a leftover only Fluffer still reads                        |
+| F-10 | question | fixed     | Batcher's `--max-hack-percentage` is overwritten on the first refresh             |
+| F-11 | question | decided   | `bounds.maxThreads` is a leftover only Fluffer still reads                        |
 | F-12 | low      | open      | `freeall` prints total RAM as used RAM                                            |
 | F-13 | low      | open      | RAM manager continues after logging a request without data                        |
 | F-14 | low      | open      | RAM manager's free RAM ignores scripts it doesn't know about                      |
 | F-15 | low      | open      | `Toaster` silences a type error with `@ts-ignore`                                 |
-| F-16 | medium   | open      | Weaken and grow are pinned to home instead of being sized per host                |
+| F-16 | medium   | deferred  | Weaken and grow are pinned to home instead of being sized per host                |
 | F-17 | low      | open      | R00ter counts a server as rooted even when `nuke` fails                           |
 | F-18 | low      | open      | Backd00r never counts its own backdoors, so it never finishes                     |
 | F-19 | medium   | open      | `jump` and `pathfinder` throw unless you are on home or an ancestor of the target |
@@ -61,6 +61,7 @@ Severity: **high** (breaks normal operation), **medium** (breaks a realistic cas
   than one core. The reservation then comes back smaller than calculated, Batcher renews it on every batch
   ("Forced to renew reservations"), and the partial result feeds F-02.
 - **Intended:** the budget reflects where the threads are actually allowed to run.
+- **Deferred:** with F-16, which removes the pinning that causes it.
 
 ## F-04: Hack-percentage search can return a negative percentage
 
@@ -81,7 +82,8 @@ Severity: **high** (breaks normal operation), **medium** (breaks a realistic cas
 
 - **Where:** `src/daemons/ram/IpcRamClient.ts:34`
 - **Observed:** `reserveThreads` throws `Reservation got rejected` when nothing fits, which ends H4cker.
-- **Question:** is dying intended (so `shack-all` can restart it later), or should it wait and retry?
+- **Decided:** the controller dies, but loudly: a clear error naming the target and the rejected request, and an
+  error toast.
 
 ## F-07: `shack-all` picks targets above the hacking level, Batcher then throws
 
@@ -109,14 +111,13 @@ Severity: **high** (breaks normal operation), **medium** (breaks a realistic cas
 
 - **Where:** `src/bin/Batcher.ts:280-283`
 - **Observed:** the first loop iteration replaces the flag value with `bounds.maxHackPercentage`.
-- **Question:** should the flag override the bounds for this target, or be removed?
+- **Decided:** drop the flag from Batcher and H4cker; the CnC bound is the only source.
 
 ## F-11: `bounds.maxThreads` is a leftover only Fluffer still reads
 
 - **Where:** `src/bin/Fluffer.ts:256`, `src/daemons/cnc/Bounds.ts`, `src/commands/cnc.ts`
 - **Observed:** left over from when Fluffer and Batcher shared one codebase. Batcher derives its own budget.
-- **Question:** give Fluffer its own budget (e.g. Batcher's approach) and drop `maxThreads` from the bounds, or keep
-  it as a Fluffer-only limit?
+- **Decided:** drop `maxThreads` from the bounds, the CnC daemon and `cnc`. Fluffer uses all lendable threads.
 
 ## F-12: `freeall` prints total RAM as used RAM
 
@@ -151,6 +152,7 @@ Severity: **high** (breaks normal operation), **medium** (breaks a realistic cas
   off home under-deliver and the target drifts. The workaround pins weaken and grow to home whenever it has more than
   one core, which forces every batch into home's RAM and is the main source of F-02 and F-03.
 - **Intended:** size weaken and grow per reservation, using the core count of the host each reservation lands on.
+- **Deferred:** to a later branch; the pin-to-home workaround stays for now.
 
 ## F-17: R00ter counts a server as rooted even when `nuke` fails
 

@@ -5,7 +5,7 @@ description: Runs HGW batches against a prepped target forever, sizing each batc
 resource: src/bin/Batcher.ts
 tags: [controller, hacking, batching]
 status: stable
-generated: { by: claude/opus-5-5, at: '2026-12-27T14:03:29Z' }
+generated: { by: claude/opus-5-5, at: '2026-12-27T14:50:46Z' }
 verified: [{ by: 'human:joker9944', at: '2026-12-27T13:46:35Z' }, { by: 'human:joker9944', at: '2026-12-27T14:05:52Z' }]
 sources:
   - id: batcher
@@ -22,14 +22,15 @@ Expects a prepped target (see [Fluffer](/scripts/fluffer.md)) and warns when it 
 # Usage
 
 ```
-run bin/Batcher.ts <target> [--max-hack-percentage 0.3] [--hack-percentage-suggestion 0.2]
+run bin/Batcher.ts <target> [--hack-percentage-suggestion 0.2]
 ```
 
-| Argument                       | Default   | Meaning                                                                                                                                |
-| ------------------------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `<target>`                     | `n00dles` | hostname to batch                                                                                                                      |
-| `--max-hack-percentage`        | `0.3`     | upper bound for the share of max money taken per batch (0–1). Replaced by the [bounds broadcast](/glossary/bounds.md) on every refresh |
-| `--hack-percentage-suggestion` | `0.2`     | starting point for the hack-percentage search (0–1)                                                                                    |
+| Argument                       | Default   | Meaning                                             |
+| ------------------------------ | --------- | --------------------------------------------------- |
+| `<target>`                     | `n00dles` | hostname to batch                                   |
+| `--hack-percentage-suggestion` | `0.2`     | starting point for the hack-percentage search (0–1) |
+
+The upper bound for the hack percentage comes only from the [bounds broadcast](/glossary/bounds.md).
 
 # Loop
 

@@ -41,7 +41,7 @@ export async function main(ns: NS): Promise<void> {
 	await new Fluffer(ns, targetServerHostname).main()
 }
 
-class Fluffer {
+export class Fluffer {
 	private readonly _ns: NS
 
 	private readonly _formatter: Formatter
