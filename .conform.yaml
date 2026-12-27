@@ -22,4 +22,5 @@ policies:
           - daemons # src/daemons/
           - launchpad # src/launchpad/
           - lib # src/lib/
+          - okf # .okf/
         descriptionLength: 72

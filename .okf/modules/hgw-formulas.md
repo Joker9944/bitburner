@@ -1,0 +1,78 @@
+---
+type: Module
+title: HGW formulas
+description: Thread-count and timing calculations for fluffing and batching, based on the Formulas API.
+resource: src/lib/formulas/
+tags: [library, formulas, hacking]
+status: stable
+generated: { by: claude/opus-5-5, at: '2026-12-27T13:40:00Z' }
+verified: [{ by: 'human:joker9944', at: '2026-12-27T13:46:35Z' }]
+sources:
+  - id: thread-counts
+    resource: src/lib/formulas/findBatcherThreadCounts.ts
+  - id: hack-percentage
+    resource: src/lib/formulas/findBatcherHackingPercentage.ts
+  - id: hgw-calculator
+    resource: src/lib/HGWFormulasCalculator.ts
+  - id: fluffer-calculator
+    resource: src/lib/FlufferCalculator.ts
+---
+
+# Overview
+
+Requires `Formulas.exe`.
+
+# Cores
+
+Cores make each grow and weaken thread stronger (`weakenAnalyze(1, cores)`,
+`growThreads(…, cores)`). They do not change any operation's duration. All calculations
+here use `home`'s core count, so a grow or weaken thread that runs elsewhere does less than
+planned and the target drifts away from minimum security and maximum money.
+
+Workaround in place: weaken and grow reservations are pinned to `home` whenever it has more
+than one core, so the planned thread strength holds. The cost is that every batch must fit
+into `home`'s RAM.
+
+# Thread counts for one batch
+
+`findBatcherThreadCounts(hackPercentage)`, for a target assumed at max money:[^thread-counts]
+
+| Operation | Threads                                                                                            |
+| --------- | -------------------------------------------------------------------------------------------------- |
+| hack      | `ceil(hackPercentage / hackAnalyze(target))`. Throws when `hackAnalyze` is 0 (target not hackable) |
+| grow      | `formulas.growThreads` from the predicted post-hack state back to max money                        |
+| weaken    | `ceil((current drift + hack security + grow security) / weakenAnalyze(1, cores))`                  |
+
+Security per thread is hard-coded: hack 0.002, grow 0.004 (`Security` enum).
+
+# Hack percentage for a thread budget
+
+`findBatcherHackingPercentage(budget, suggestion)` searches the largest hack percentage
+whose batch fits the budget: step down by 1 % from the suggestion until it fits, step up
+by 1 % until it no longer fits, then step down by 0.01 % for precision. Result is floored
+to 4 decimals.[^hack-percentage]
+
+# HGWFormulasCalculator
+
+Batcher's stateful wrapper around the two functions above.[^hgw-calculator]
+
+- Caches thread counts per hack percentage, and reuses the last result as the next
+  search's starting point (last result + 0.1, capped at the max).
+- Clamps results to `maxHackPercentage`.
+- Derived values: money, hack exp and threads per second, and the batch duration
+  `max(hack, grow, weaken time) + 200 ms`.
+- `update()` re-reads player, home and target and clears all caches. Batcher calls it
+  after every batch.
+
+# FlufferCalculator
+
+Fluffer's simpler counterpart: weaken threads to reach minimum security, weaken time, the
+slower of grow and weaken time, and whether home has extra cores.[^fluffer-calculator]
+
+[^thread-counts]: `src/lib/formulas/findBatcherThreadCounts.ts`
+
+[^hack-percentage]: `src/lib/formulas/findBatcherHackingPercentage.ts`
+
+[^hgw-calculator]: `src/lib/HGWFormulasCalculator.ts`
+
+[^fluffer-calculator]: `src/lib/FlufferCalculator.ts`
