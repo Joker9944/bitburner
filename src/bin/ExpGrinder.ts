@@ -71,7 +71,7 @@ class ExpGrinder {
 		// noinspection InfiniteLoopJS
 		while (true) {
 			const now = new Date().getTime()
-			const batchDuration = this._calculator.determineWWait()
+			const batchDuration = this._calculator.determineWWait() + 200
 			if (now > this._lastRefresh + refreshPeriod) {
 				this._maxThreads = await this.determineMaxThreads()
 

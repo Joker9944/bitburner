@@ -5,7 +5,7 @@ description: Weakens one target forever with as many threads as RAM allows, pure
 resource: src/bin/ExpGrinder.ts
 tags: [controller, experience]
 status: stable
-generated: { by: claude/opus-5-5, at: '2026-12-27T14:08:51Z' }
+generated: { by: claude/opus-5-5, at: '2026-12-27T15:03:58Z' }
 verified: [{ by: 'human:joker9944', at: '2026-12-27T14:19:36Z' }]
 sources:
   - id: grinder
@@ -34,7 +34,7 @@ run bin/ExpGrinder.ts [<target>] [--max-threads 10000]
 | -------------------- | ----------------------------------------------------------------------------------------- |
 | Refresh (every 60 s) | budget = `min(free RAM in weaken slots, --max-threads)`, reserve that many weaken threads |
 | Launch               | weaken workers on the reservation                                                         |
-| Wait                 | weaken time                                                                               |
+| Wait                 | weaken time + 200 ms, so the round's workers have exited                                  |
 
 Reservations use the same affinity and duration rules as [Batcher](/scripts/batcher.md):
 prefer `home`, pinned there when it has more than one core. RAM client identifier
