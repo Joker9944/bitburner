@@ -48,6 +48,8 @@ export class HGWFormulasCalculator {
 	 *
 	 * @remarks
 	 * The search starts just above the last result, which keeps repeated searches short.
+	 *
+	 * @throws Error when even a batch with one hack thread exceeds `targetThreadCount`
 	 */
 	findHackingPercentage(targetThreadCount?: number): number {
 		if (targetThreadCount === undefined) {

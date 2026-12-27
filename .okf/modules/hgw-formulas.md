@@ -5,7 +5,7 @@ description: Thread-count and timing calculations for fluffing and batching, bas
 resource: src/lib/formulas/
 tags: [library, formulas, hacking]
 status: stable
-generated: { by: claude/opus-5-5, at: '2026-12-27T14:16:00Z' }
+generated: { by: claude/opus-5-5, at: '2026-12-27T15:04:46Z' }
 verified: [{ by: 'human:joker9944', at: '2026-12-27T13:46:35Z' }, { by: 'human:joker9944', at: '2026-12-27T14:19:36Z' }]
 sources:
   - id: thread-counts
@@ -54,7 +54,8 @@ Security per thread is hard-coded: hack 0.002, grow 0.004 (`Security` enum).
 `findBatcherHackingPercentage(budget, suggestion)` searches the largest hack percentage
 whose batch fits the budget: step down by 1 % from the suggestion until it fits, step up
 by 1 % until it no longer fits, then step down by 0.01 % for precision. Result is floored
-to 4 decimals.[^hack-percentage]
+to 4 decimals. The search never goes below one hack thread's share; when even that batch
+exceeds the budget, it throws and the controller ends.[^hack-percentage]
 
 # HGWFormulasCalculator
 
