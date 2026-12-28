@@ -1,18 +1,13 @@
 import type { AutocompleteData, NS } from '@ns'
 import { Logger } from '/lib/logging/Logger'
-import { Toaster } from '/lib/logging/Toaster'
 import { FlufferCalculator } from '/lib/FlufferCalculator'
-import type { IpcRamClient } from '/daemons/ram/IpcRamClient'
-import { createRamClient } from '/daemons/ram/IpcRamClient'
-import type { Reservation } from '/daemons/ram/RamMessageType'
-import { calculateTotalTickets } from '/daemons/ram/RamMessageType'
-import { execReservations } from '/daemons/ram/execReservations'
 import { positionalArgument } from '/lib/positionalArgument'
 import type { ArgsSchema } from '/lib/ArgsSchema'
 import * as enums from 'lib/enums'
+import { createHardwareClient, type HardwareClient, Order } from '/daemons/hardware/HardwareClient'
+import { RenewState } from '/daemons/hardware/HardwareMessageType'
 
 const identifierPrefix = 'exp-grinder-'
-const refreshPeriod = 60000
 
 const argsSchema = [[enums.CommonArgs.maxThreads, 10000]] as ArgsSchema
 
@@ -23,13 +18,14 @@ export function autocomplete(data: AutocompleteData, args: string[]): unknown {
 }
 
 /**
- * Weakens one target forever with as many threads as RAM allows, to farm hacking exp.
+ * Weakens one target forever with as many threads as fit, to farm hacking exp.
  *
  * `run bin/ExpGrinder.ts [<target>] [--max-threads 10000]`
  *
  * @remarks
- * Renews its weaken reservation as `exp-grinder-<target>` every 60 s, sized to the lendable threads capped by
- * `--max-threads`. See `.okf/scripts/exp-grinder.md`.
+ * Claims up to `--max-threads` weaken threads on the servers with the fewest cores, or as many as fit, as claim
+ * `weaken` of requester `exp-grinder-<target>`. Renews the claim after every round and exits when the claim is rejected or
+ * revoked. See `.okf/scripts/exp-grinder.md`.
  */
 export async function main(ns: NS): Promise<void> {
 	ns.disableLog('ALL')
@@ -45,86 +41,78 @@ class ExpGrinder {
 	readonly maxThreads: number
 	private readonly _ns: NS
 	private readonly _logger: Logger
-	private readonly _toaster: Toaster
 	private readonly _calculator: FlufferCalculator
-	private readonly _ramClient: IpcRamClient
-
-	private _maxThreads = 0
-	private _reservations: Reservation[] = []
-	private _reservedThreads = 0
-	private _lastRefresh = -refreshPeriod - 1
+	private readonly _hardwareClient: HardwareClient
 	private _batch = 1
 
 	constructor(ns: NS, maxThreads: number, targetServerHostname: string) {
 		this._ns = ns
 
 		this._logger = new Logger(ns)
-		this._toaster = new Toaster(ns)
 
 		this.maxThreads = maxThreads
 
 		this._calculator = new FlufferCalculator(ns, ns.getServer(targetServerHostname))
-		this._ramClient = createRamClient(ns, identifierPrefix + targetServerHostname)
+		this._hardwareClient = createHardwareClient(ns, identifierPrefix + targetServerHostname)
 	}
 
 	async main(): Promise<void> {
+		let plan = await this._hardwareClient.planSlot()
+		let plannedThreads = this.maxThreads
+		plan.identifier('weaken')
+			.duration(this._calculator.determineWWait() + 10000)
+			.fill('weaken', enums.scriptCost.weaken, plannedThreads, () => 1, Order.fewestCores)
+		if (!plan.fits()) {
+			const failure = plan.failure()!
+			if (failure.placed === 0) {
+				this._logger.error().withIdentifier('plan-weaken').print('Could not place a single thread')
+				return
+			}
+			plannedThreads = failure.placed
+			this._logger.warn().withIdentifier('plan-weaken').print(JSON.stringify(failure))
+			plan = plan.retry().fill('weaken', enums.scriptCost.weaken, plannedThreads, () => 1, Order.fewestCores)
+		}
+		const success = await plan.claim()
+		if (!success) {
+			this._logger.error().withIdentifier('plan-weaken').print('hardware plan got rejected')
+			return
+		}
+		const placement = plan.placements()['weaken']
+
 		// noinspection InfiniteLoopJS
 		while (true) {
-			const now = new Date().getTime()
-			const batchDuration = this._calculator.determineWWait() + 200
-			if (now > this._lastRefresh + refreshPeriod) {
-				this._maxThreads = await this.determineMaxThreads()
-
-				const reservationTime = batchDuration > refreshPeriod ? batchDuration : refreshPeriod + batchDuration // TODO improve less than calculation
-				this._reservations = (
-					await this._ramClient.reserveThreads({
-						name: 'weaken',
-						tickets: this._maxThreads,
-						allocationSize: enums.scriptCost.weaken,
-						duration: reservationTime,
-						affinity: {
-							hostnames: ['home'],
-							anti: false,
-							hard: this._calculator.ownsAdditionalCores(),
-						},
-					})
-				).weaken
-				this._reservedThreads = calculateTotalTickets(this._reservations)
+			let startedThreads = 0
+			for (const [hostname, plan] of Object.entries(placement)) {
+				const pid = this._ns.exec(
+					enums.LaunchpadScripts.weaken,
+					hostname,
+					{
+						threads: plan.count,
+					},
+					this._calculator.targetServer.hostname,
+				)
+				if (pid === 0) {
+					this._logger.warn().withIdentifier(this._batch).print(`Could not start weaken on ${hostname}`)
+				} else {
+					startedThreads += plan.count
+				}
 			}
-
-			const startedThreads = execReservations(
-				this._ns,
-				this._reservations,
-				enums.LaunchpadScripts.weaken,
-				this._calculator.targetServer.hostname,
-			)
-
-			if (startedThreads !== this._reservedThreads) {
+			if (startedThreads !== plannedThreads) {
 				this._logger
-					.error()
+					.warn()
 					.withIdentifier(this._batch)
-					.withFormat('Started threads do not match reserved threads %s != %s')
-					.print(startedThreads, this._reservedThreads)
-				this._toaster.error('Reservation mismatch', this._calculator.targetServer.hostname)
+					.print(`Planned ${plannedThreads} threads, started only ${startedThreads}`)
 			}
 
-			this._logger.info().withIdentifier(this._batch).withFormat('G %s / R %s').print(startedThreads, this._reservedThreads)
-			this._logger
-				.info()
-				.withIdentifier(this._batch)
-				.withFormat('Duration %s')
-				.print(this._ns.format.time(batchDuration, true))
-
-			await this._ns.sleep(batchDuration)
-
+			await this._ns.sleep(this._calculator.determineWWait() + 200)
 			this._calculator.update()
-
 			this._batch++
-		}
-	}
 
-	async determineMaxThreads(): Promise<number> {
-		const maxAvailableThreads = await this._ramClient.lookupTotalThreads()
-		return Math.min(maxAvailableThreads, this.maxThreads)
+			const renewState = await this._hardwareClient.renew('weaken')
+			if (renewState === RenewState.revoked) {
+				this._logger.error().withIdentifier(this._batch).print('hardware claim got revoked')
+				return
+			}
+		}
 	}
 }
