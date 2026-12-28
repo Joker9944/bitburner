@@ -37,6 +37,8 @@
         };
 
         nodeBin = name: "./node_modules/.bin/${name}";
+
+        ideExcludes = [ "^\\.idea/" ];
       in
       {
         packages.bitburner-go-filesync = pkgs.callPackage ./nix/bitburner-go-filesync.nix { };
@@ -67,15 +69,22 @@
           '';
           hooks = {
             # Files
-            trim-trailing-whitespace.enable = true;
+            trim-trailing-whitespace = {
+              enable = true;
+              excludes = ideExcludes;
+            };
             end-of-file-fixer = {
               enable = true;
-              excludes = [ "^NetscriptDefinitions\\.d\\.ts$" ];
+              excludes = [ "^NetscriptDefinitions\\.d\\.ts$" ] ++ ideExcludes;
             };
-            fix-byte-order-marker.enable = true;
+            fix-byte-order-marker = {
+              enable = true;
+              excludes = ideExcludes;
+            };
             mixed-line-endings = {
               enable = true;
               args = [ "--fix=lf" ];
+              excludes = ideExcludes;
             };
 
             # Nix
@@ -95,6 +104,7 @@
             prettier = {
               enable = true;
               settings.binPath = nodeBin "prettier";
+              excludes = ideExcludes;
             };
             tsc = {
               enable = true;
