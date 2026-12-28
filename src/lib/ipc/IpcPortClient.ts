@@ -1,12 +1,11 @@
 import type { NetscriptPort, NS } from '@ns'
 
-// TODO implement a max amount of tried
 /**
  * Reads and writes JSON envelopes on a Netscript port, or a pair of them.
  *
  * @remarks
  * Reads are head-of-line: a reader only looks at the first message of its port and waits until that one is
- * addressed to it. Waiting polls every 200 ms, without a timeout.
+ * addressed to it. Waiting polls every 200 ms; only `tryRead` gives up.
  * See `.okf/modules/ipc.md`.
  */
 export class IpcPortClient<T> {
@@ -49,6 +48,26 @@ export class IpcPortClient<T> {
 	}
 
 	/**
+	 * Like `read`, but gives up after `tries` polls that find the port empty or headed by another recipient's message.
+	 *
+	 * @returns the message, or `undefined` when none addressed to this client arrived
+	 */
+	async tryRead(tries: number): Promise<Envelop<T> | undefined> {
+		let readData
+		do {
+			const envelop = this.forcePeek()
+			if (envelop?.recipient === this.identifier) {
+				readData = envelop
+				this.pop()
+			} else {
+				tries--
+				await this._ns.sleep(200)
+			}
+		} while (readData === undefined && tries > 0)
+		return readData
+	}
+
+	/**
 	 * Sends `data` to `recipient`, waiting while the port is full.
 	 */
 	async write(recipient: string, data: T): Promise<void> {
@@ -83,7 +102,7 @@ export class IpcPortClient<T> {
 	/**
 	 * The first message without waiting, or `undefined` when the port is empty.
 	 */
-	forcePeek(): Envelop<T> | unknown {
+	forcePeek(): Envelop<T> | undefined {
 		const peekData = this._portHandleIn.peek()
 		if ((peekData as string) === 'NULL PORT DATA') {
 			return undefined

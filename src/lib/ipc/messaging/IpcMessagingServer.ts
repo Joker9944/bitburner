@@ -1,5 +1,5 @@
 import type { NS } from '@ns'
-import { IpcPortClient } from '/lib/ipc/IpcPortClient'
+import { IpcPortClient, type Envelop } from '/lib/ipc/IpcPortClient'
 import type { Message } from '/lib/ipc/messaging/Message'
 import type { Request } from '/lib/ipc/messaging/Request'
 
@@ -35,11 +35,26 @@ export class IpcMessagingServer<T> {
 	 */
 	async listen(): Promise<RequestHandler<T>> {
 		const envelope = await this._portClient.read()
+		return this._buildRequestHandler(envelope)
+	}
+
+	/**
+	 * Like `listen`, but gives up after `tries` polls of 200 ms.
+	 *
+	 * @returns the handler, or `undefined` when no request arrived
+	 */
+	async tryListen(tries: number): Promise<RequestHandler<T> | undefined> {
+		const envelope = await this._portClient.tryRead(tries)
+		if (envelope === undefined) return undefined
+		return this._buildRequestHandler(envelope)
+	}
+
+	private _buildRequestHandler(envelop: Envelop<Message<T>>): RequestHandler<T> {
 		return new RequestHandler(this._portClient, {
-			endpoint: envelope.data.endpoint,
-			messageId: envelope.data.messageId,
-			requester: envelope.author,
-			messageData: envelope.data.messageData,
+			endpoint: envelop.data.endpoint,
+			messageId: envelop.data.messageId,
+			requester: envelop.author,
+			messageData: envelop.data.messageData,
 		})
 	}
 }

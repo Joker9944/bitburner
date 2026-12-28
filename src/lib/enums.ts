@@ -87,6 +87,14 @@ export enum PortIndex {
 	ramResponses = 2,
 	cncBroadcasting = 3,
 	cncMessaging = 4,
+	/**
+	 * Hardware manager requests, from clients to the daemon.
+	 */
+	hardwareRequests = 5,
+	/**
+	 * Hardware manager responses, from the daemon to clients.
+	 */
+	hardwareResponses = 6,
 }
 
 /**
@@ -96,6 +104,7 @@ export enum PortCleanup {
 	ramRequests = PortIndex.ramRequests,
 	ramResponses = PortIndex.ramResponses,
 	cncMessaging = PortIndex.cncMessaging,
+	hardwareResponses = PortIndex.hardwareResponses,
 }
 
 /**
