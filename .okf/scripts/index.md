@@ -14,6 +14,7 @@
 # Daemons
 
 - [RAM manager daemon](ram-manager-daemon.md) - lends network RAM as timed reservations.
+- [Hardware manager daemon](hardware-manager-daemon.md) - hands out network RAM as claims planned by the clients.
 - [CnC broadcaster daemon](cnc-broadcaster-daemon.md) - holds and broadcasts the global bounds.
 - [Port cleanup daemon](port-cleanup-daemon.md) - drops stale messages from messaging ports.
 - [R00ter daemon](r00ter-daemon.md) - roots servers and copies the workers onto them.

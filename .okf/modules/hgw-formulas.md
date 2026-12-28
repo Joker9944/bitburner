@@ -6,7 +6,12 @@ resource: src/lib/formulas/
 tags: [library, formulas, hacking]
 status: stable
 generated: { by: claude/opus-5-5, at: '2026-12-27T15:04:46Z' }
-verified: [{ by: 'human:joker9944', at: '2026-12-27T13:46:35Z' }, { by: 'human:joker9944', at: '2026-12-27T14:19:36Z' }]
+verified:
+  [
+    { by: 'human:joker9944', at: '2026-12-27T13:46:35Z' },
+    { by: 'human:joker9944', at: '2026-12-27T14:19:36Z' },
+    { by: 'human:joker9944', at: '2026-12-28T21:24:52Z' },
+  ]
 sources:
   - id: thread-counts
     resource: src/lib/formulas/findBatcherThreadCounts.ts

@@ -4,8 +4,13 @@ title: System overview
 description: How the script layers fit together, from startup to the per-target hacking loop.
 tags: [architecture, startup]
 status: stable
-generated: { by: claude/opus-5-5, at: '2026-12-27T14:08:51Z' }
-verified: [{ by: 'human:joker9944', at: '2026-12-27T13:46:35Z' }, { by: 'human:joker9944', at: '2026-12-27T14:19:36Z' }]
+generated: { by: claude/opus-5-5, at: '2026-12-28T21:13:02Z' }
+verified:
+  [
+    { by: 'human:joker9944', at: '2026-12-27T13:46:35Z' },
+    { by: 'human:joker9944', at: '2026-12-27T14:19:36Z' },
+    { by: 'human:joker9944', at: '2026-12-28T21:24:52Z' },
+  ]
 sources:
   - id: enums
     resource: src/lib/enums.ts
@@ -45,13 +50,14 @@ the whole network. **Commands** in `commands/` are terminal tools.
 
 # Services
 
-| Daemon         | Talks over                                    | Concept                                                      |
-| -------------- | --------------------------------------------- | ------------------------------------------------------------ |
-| RamManager     | ports 1 and 2 (request/response)              | [RAM manager daemon](/scripts/ram-manager-daemon.md)         |
-| CnCBroadcaster | port 3 (broadcast), port 4 (request/response) | [CnC broadcaster daemon](/scripts/cnc-broadcaster-daemon.md) |
-| PortCleanup    | ports 1, 2, 4 (drops stale messages)          | [Port cleanup daemon](/scripts/port-cleanup-daemon.md)       |
-| R00ter         | none                                          | [R00ter daemon](/scripts/r00ter-daemon.md)                   |
-| Backd00r       | none (Singularity)                            | [Backd00r daemon](/scripts/backd00r-daemon.md)               |
+| Daemon          | Talks over                                        | Concept                                                        |
+| --------------- | ------------------------------------------------- | -------------------------------------------------------------- |
+| RamManager      | ports 1 and 2 (request/response)                  | [RAM manager daemon](/scripts/ram-manager-daemon.md)           |
+| CnCBroadcaster  | port 3 (broadcast), port 4 (request/response)     | [CnC broadcaster daemon](/scripts/cnc-broadcaster-daemon.md)   |
+| HardwareManager | ports 5 and 6 (request/response), started by hand | [Hardware manager daemon](/scripts/hardware-manager-daemon.md) |
+| PortCleanup     | ports 1, 2, 4, 6 (drops stale messages)           | [Port cleanup daemon](/scripts/port-cleanup-daemon.md)         |
+| R00ter          | none                                              | [R00ter daemon](/scripts/r00ter-daemon.md)                     |
+| Backd00r        | none (Singularity)                                | [Backd00r daemon](/scripts/backd00r-daemon.md)                 |
 
 [^enums]: `DaemonScripts` in `src/lib/enums.ts`
 

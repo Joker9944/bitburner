@@ -6,7 +6,7 @@ resource: src/commands/shack-all.ts
 tags: [command, hacking]
 status: stable
 generated: { by: claude/opus-5-5, at: '2026-12-27T14:56:27Z' }
-verified: [{ by: 'human:joker9944', at: '2026-12-27T13:46:35Z' }]
+verified: [{ by: 'human:joker9944', at: '2026-12-27T13:46:35Z' }, { by: 'human:joker9944', at: '2026-12-28T21:24:52Z' }]
 sources:
   - id: shack-all
     resource: src/commands/shack-all.ts

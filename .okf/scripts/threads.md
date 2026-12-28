@@ -6,7 +6,7 @@ resource: src/commands/threads.ts
 tags: [command, ram]
 status: stable
 generated: { by: claude/opus-5-5, at: '2026-12-27T14:57:27Z' }
-verified: [{ by: 'human:joker9944', at: '2026-12-27T14:19:36Z' }]
+verified: [{ by: 'human:joker9944', at: '2026-12-27T14:19:36Z' }, { by: 'human:joker9944', at: '2026-12-28T21:24:52Z' }]
 sources:
   - id: threads
     resource: src/commands/threads.ts

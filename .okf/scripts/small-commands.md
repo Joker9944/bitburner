@@ -5,7 +5,7 @@ description: One-line utilities — collect-lit, karma, print-port, sync — and
 tags: [command]
 status: stable
 generated: { by: claude/opus-5-5, at: '2026-12-27T15:28:30Z' }
-verified: [{ by: 'human:joker9944', at: '2026-12-27T14:19:36Z' }]
+verified: [{ by: 'human:joker9944', at: '2026-12-27T14:19:36Z' }, { by: 'human:joker9944', at: '2026-12-28T21:24:52Z' }]
 sources:
   - id: collect-lit
     resource: src/commands/collect-lit.ts

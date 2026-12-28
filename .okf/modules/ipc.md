@@ -5,8 +5,8 @@ description: Port-based messaging between scripts, with request/response and bro
 resource: src/lib/ipc/
 tags: [library, ipc]
 status: stable
-generated: { by: claude/opus-5-5, at: '2026-12-27T15:03:26Z' }
-verified: [{ by: 'human:joker9944', at: '2026-12-27T13:46:35Z' }]
+generated: { by: claude/opus-5-5, at: '2026-12-28T21:13:02Z' }
+verified: [{ by: 'human:joker9944', at: '2026-12-27T13:46:35Z' }, { by: 'human:joker9944', at: '2026-12-28T21:24:52Z' }]
 sources:
   - id: port-client
     resource: src/lib/ipc/IpcPortClient.ts
@@ -40,13 +40,14 @@ Every port message is a JSON-serialised envelope.[^port-client]
 
 # Port client
 
-| Method      | Behaviour                                                                   |
-| ----------- | --------------------------------------------------------------------------- |
-| `read`      | wait until the **head** message is for this identifier, then consume it     |
-| `peek`      | wait until the port is non-empty, return the head message without consuming |
-| `write`     | retry every 200 ms until the outbound port has room                         |
-| `forcePeek` | head message or `undefined`, no waiting                                     |
-| `pop`       | drop the head message                                                       |
+| Method      | Behaviour                                                                      |
+| ----------- | ------------------------------------------------------------------------------ |
+| `read`      | wait until the **head** message is for this identifier, then consume it        |
+| `tryRead`   | like `read`, but give up after a number of 200 ms polls, returning `undefined` |
+| `peek`      | wait until the port is non-empty, return the head message without consuming    |
+| `write`     | retry every 200 ms until the outbound port has room                            |
+| `forcePeek` | head message or `undefined`, no waiting                                        |
+| `pop`       | drop the head message                                                          |
 
 `simplex` constructors use one port both ways, `duplex` constructors separate in and out.
 
@@ -57,7 +58,7 @@ A message carries `endpoint` (an enum value of the server), `messageId`
 messages addressed to it until one carries its message id; others, such as a response
 left over from a previous instance, are dropped. It assumes one outstanding request per
 identifier. The server's `listen` returns a handler whose `respond` answers
-the requester.[^messaging]
+the requester; `tryListen` gives up like `tryRead` and returns `undefined`.[^messaging]
 
 # Broadcast
 

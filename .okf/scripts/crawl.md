@@ -6,7 +6,7 @@ resource: src/commands/crawl.ts
 tags: [command, network]
 status: stable
 generated: { by: claude/opus-5-5, at: '2026-12-27T14:58:41Z' }
-verified: [{ by: 'human:joker9944', at: '2026-12-27T14:19:36Z' }]
+verified: [{ by: 'human:joker9944', at: '2026-12-27T14:19:36Z' }, { by: 'human:joker9944', at: '2026-12-28T21:24:52Z' }]
 sources:
   - id: crawl
     resource: src/commands/crawl.ts

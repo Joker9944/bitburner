@@ -6,7 +6,7 @@ resource: src/lib/
 tags: [library]
 status: stable
 generated: { by: claude/opus-5-5, at: '2026-12-27T15:05:32Z' }
-verified: [{ by: 'human:joker9944', at: '2026-12-27T13:46:35Z' }]
+verified: [{ by: 'human:joker9944', at: '2026-12-27T13:46:35Z' }, { by: 'human:joker9944', at: '2026-12-28T21:24:52Z' }]
 sources:
   - id: enums
     resource: src/lib/enums.ts
